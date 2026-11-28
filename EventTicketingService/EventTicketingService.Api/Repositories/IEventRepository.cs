@@ -2,7 +2,7 @@
 
 namespace EventTicketingService.Api.Repositories;
 
-internal interface IEventRepository
+public interface IEventRepository
 {
     /// <summary>Возвращает мероприятие по его идентификатору</summary>
     /// <param name="id">Идентификатор</param>
@@ -11,7 +11,8 @@ internal interface IEventRepository
 
     /// <summary>Добавить мероприятие</summary>
     /// <param name="eventItem">Мероприятие</param>
-    void Add(Event eventItem);
+    /// <returns>Результат добавления мероприятия</returns>
+    bool Add(Event eventItem);
 
     /// <summary>Обновить мероприятие</summary>
     /// <param name="eventItem">Мероприятие</param>

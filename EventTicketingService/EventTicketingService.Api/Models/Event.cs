@@ -1,7 +1,7 @@
 ﻿namespace EventTicketingService.Api.Models;
 
 /// <summary>Мероприятие</summary>
-internal class Event
+public class Event
 {
     public Event(string title, DateTime startAt, DateTime endAt, string? description = null)
     {
