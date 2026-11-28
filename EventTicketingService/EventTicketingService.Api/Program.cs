@@ -1,5 +1,6 @@
 using EventTicketingService.Api.Repositories;
 using EventTicketingService.Api.Services;
+using EventTicketingService.Api.Services.Interfaces;
 
 var builder = WebApplication.CreateBuilder(args);
 

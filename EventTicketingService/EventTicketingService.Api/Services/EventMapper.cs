@@ -1,5 +1,6 @@
 ﻿using EventTicketingService.Api.DTOs;
 using EventTicketingService.Api.Models;
+using EventTicketingService.Api.Services.Interfaces;
 
 namespace EventTicketingService.Api.Services;
 
@@ -17,4 +18,12 @@ internal class EventMapper : IEventMapper
             EndAt = eventItem.EndAt,
             Description = eventItem.Description
         };
+
+    public void UpdateEventByEventRequest(Event eventItem, EventRequest eventRequest)
+    {
+        eventItem.Title = eventRequest.Title;
+        eventItem.Description = eventRequest.Description;
+        eventItem.StartAt = eventRequest.StartAt;
+        eventItem.EndAt = eventRequest.EndAt;
+    }
 }

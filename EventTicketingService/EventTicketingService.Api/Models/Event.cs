@@ -1,6 +1,6 @@
 ﻿namespace EventTicketingService.Api.Models;
 
-/// <summary>Мероприятие</summary>
+/// <summary>Событие</summary>
 public class Event
 {
     public Event(string title, DateTime startAt, DateTime endAt, string? description = null)
@@ -23,7 +23,7 @@ public class Event
         set
         {
             if (String.IsNullOrWhiteSpace(value))
-                throw new ArgumentNullException("Наименование мероприятия обязательно для заполнения!");
+                throw new ArgumentNullException("Наименование события обязательно для заполнения!");
 
             field = value;
         }
@@ -39,10 +39,10 @@ public class Event
         set
         {
             if (value < DateTime.Now)
-                throw new ArgumentException("Дата начала мероприятия не может быть в прошлом: " + value, nameof(StartAt));
+                throw new ArgumentException("Дата начала события не может быть в прошлом: " + value, nameof(StartAt));
 
             if (EndAt != default && value >= EndAt)
-                throw new ArgumentException("Дата начала мероприятия не может быть позже или равна дате окончания!", nameof(StartAt));
+                throw new ArgumentException("Дата начала события не может быть позже или равна дате окончания!", nameof(StartAt));
 
             field = value;
         }
@@ -55,7 +55,7 @@ public class Event
         set
         {
             if (value <= StartAt)
-                throw new ArgumentException($"Дата окончания мероприятия должна быть позже даты начала ({nameof(EndAt)} <= {nameof(StartAt)})!", nameof(EndAt));
+                throw new ArgumentException($"Дата окончания события должна быть позже даты начала ({nameof(EndAt)} <= {nameof(StartAt)})!", nameof(EndAt));
 
             field = value;
         }

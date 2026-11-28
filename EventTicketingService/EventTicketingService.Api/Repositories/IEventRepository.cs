@@ -4,25 +4,30 @@ namespace EventTicketingService.Api.Repositories;
 
 public interface IEventRepository
 {
-    /// <summary>Возвращает мероприятие по его идентификатору</summary>
+    /// <summary>Возвращает событие по его идентификатору</summary>
     /// <param name="id">Идентификатор</param>
-    /// <returns>Мероприятие или null в случаи его отсутствия</returns>
+    /// <returns>Событие или null в случаи его отсутствия</returns>
     Event? GetById(Guid id);
 
-    /// <summary>Добавить мероприятие</summary>
-    /// <param name="eventItem">Мероприятие</param>
-    /// <returns>Результат добавления мероприятия</returns>
+    /// <summary>Добавить событие</summary>
+    /// <param name="eventItem">Событие</param>
+    /// <returns>Результат добавления события</returns>
     bool Add(Event eventItem);
 
-    /// <summary>Обновить мероприятие</summary>
-    /// <param name="eventItem">Мероприятие</param>
-    void Update(Event eventItem);
+    /// <summary>Обновить событие</summary>
+    /// <param name="eventItem">Событие</param>
+    /// <returns>Результат обновления события</returns>
+    bool Update(Event eventItem);
 
-    /// <summary>Удалить мероприятие</summary>
-    /// <param name="eventItem">Мероприятие</param>
-    void Delete(Event eventItem);
+    /// <summary>Удалить событие</summary>
+    /// <param name="id">Идентификатор</param>
+    /// <returns>Результат удаления события</returns>
+    bool Delete(Guid id);
 
-    /// <summary>Возвращает все мероприятия</summary>
-    /// <returns>Мероприятия</returns>
+    /// <summary>Возвращает все события</summary>
+    /// <returns>События</returns>
     IReadOnlyCollection<Event> GetAll();
+
+    /// <summary>Количество событий</summary>
+    int Count { get; }
 }
