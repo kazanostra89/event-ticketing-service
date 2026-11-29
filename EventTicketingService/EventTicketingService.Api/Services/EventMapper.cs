@@ -9,7 +9,7 @@ internal class EventMapper : IEventMapper
     public Event ToEvent(EventRequest requestEvent)
         => new Event(requestEvent.Title, requestEvent.StartAt, requestEvent.EndAt, requestEvent.Description);
 
-    public EventResponse ToResponseEvent(Event eventItem)
+    public EventResponse ToEventResponse(Event eventItem)
         => new EventResponse()
         {
             Id = eventItem.Id,
@@ -19,7 +19,7 @@ internal class EventMapper : IEventMapper
             Description = eventItem.Description
         };
 
-    public void UpdateEventByEventRequest(Event eventItem, EventRequest eventRequest)
+    public void UpdateFromRequest(Event eventItem, EventRequest eventRequest)
     {
         eventItem.Title = eventRequest.Title;
         eventItem.Description = eventRequest.Description;

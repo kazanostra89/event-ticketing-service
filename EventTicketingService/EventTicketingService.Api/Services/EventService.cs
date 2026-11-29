@@ -16,82 +16,153 @@ internal class EventService : IEventService
         _repository = repository;
     }
 
-    public DataResponse<EventResponse> GetById(Guid id)
+    private static ApiResult<T> GetInnerError<T>() where T : class
+        => new ApiResult<T>() { IsSuccess = false, Message = "Внутренняя ошибка сервера", ErrorType = ErrorType.InnerError };
+
+    private bool TryGetEventOrResult<T>(Guid id, out Event? existingEvent, out ApiResult<T>? errorResult) where T : class
     {
-        Event? foundedEvent = _repository.GetById(id);
+        existingEvent = _repository.GetById(id);
 
-        if (foundedEvent is null)
-            return new DataResponse<EventResponse>() { IsSuccess = false, ErrorMessage = $"Не найдено событие по {nameof(Event.Id)}: {id}" };
+        errorResult = existingEvent is not null
+            ? null
+            : new ApiResult<T>()
+            {
+                IsSuccess = false,
+                ErrorType = ErrorType.NotFound,
+                Message = $"Не найдено событие по {nameof(id)}: {id}"
+            };
 
-        return new DataResponse<EventResponse>() { IsSuccess = true, Data = _mapper.ToResponseEvent(foundedEvent) };
+        return existingEvent is not null;
     }
 
-    public DataResponse<EventResponse> Create(EventRequest eventRequest)
+    public ApiResult<EventResponse[]> GetAll()
+    {
+        try
+        {
+            EventResponse[] events = _repository.GetAll().Select(item => _mapper.ToEventResponse(item)).ToArray();
+
+            return new ApiResult<EventResponse[]>()
+            {
+                IsSuccess = true,
+                Data = events,
+                Message = events.Length == 0 ? "События отсутствуют!" : $"Всего событий: {events.Length}"
+            };
+        }
+        catch (Exception)
+        {
+            return GetInnerError<EventResponse[]>();
+        }
+    }
+
+    public ApiResult<EventResponse> GetById(Guid id)
+    {
+        try
+        {
+            if (!TryGetEventOrResult(id, out var existingEvent, out ApiResult<EventResponse>? errorResult))
+                return errorResult!;
+
+            EventResponse eventResponse = _mapper.ToEventResponse(existingEvent!);
+
+            return new ApiResult<EventResponse>()
+            {
+                IsSuccess = true,
+                Data = eventResponse,
+                Message = $"Событие найдено по {nameof(id)}: {id}"
+            };
+        }
+        catch (Exception)
+        {
+            return GetInnerError<EventResponse>();
+        }
+    }
+
+    public ApiResult<EventResponse> Create(EventRequest eventRequest)
     {
         try
         {
             Event createdEvent = _mapper.ToEvent(eventRequest);
 
-            bool result = _repository.Add(createdEvent);
+            if (!_repository.Add(createdEvent))
+            {
+                return new ApiResult<EventResponse>()
+                {
+                    IsSuccess = false,
+                    ErrorType = ErrorType.InnerError,
+                    Message = "Событие не было создано!"
+                };
+            }
 
-            if (!result)
-                return new DataResponse<EventResponse>() { IsSuccess = false, ErrorMessage = "Событие не было создано!" };
+            EventResponse eventResponse = _mapper.ToEventResponse(createdEvent);
 
-            return new DataResponse<EventResponse>() { IsSuccess = result, Data = _mapper.ToResponseEvent(createdEvent)};
+            return new ApiResult<EventResponse>()
+            {
+                IsSuccess = true,
+                Data = eventResponse,
+                Message = $"Событие успешно создано {nameof(EventResponse.Id).ToLower()}: {eventResponse.Id}"
+            };
         }
-        catch (Exception ex)
+        catch (Exception)
         {
-            return new DataResponse<EventResponse>() { IsSuccess = false, ErrorMessage = ex.Message };
+            return GetInnerError<EventResponse>();
         }
     }
 
-    public DataResponse<EventResponse[]> GetAll()
+    public ApiResult<EventResponse> Update(Guid id, EventRequest eventRequest)
     {
-        if (_repository.Count == 0)
-            return new DataResponse<EventResponse[]>() { IsSuccess = true, Data = [] };
+        try
+        {
+            if (!TryGetEventOrResult(id, out var existingEvent, out ApiResult<EventResponse>? errorResult))
+                return errorResult!;
 
-        EventResponse[] events = _repository.GetAll()
-            .Select(item => _mapper.ToResponseEvent(item))
-            .ToArray();
+            _mapper.UpdateFromRequest(existingEvent!, eventRequest);
 
-        return new DataResponse<EventResponse[]>() { IsSuccess = true, Data = events };
+            if (!_repository.Update(existingEvent!))
+            {
+                return new ApiResult<EventResponse>()
+                {
+                    IsSuccess = false,
+                    ErrorType = ErrorType.InnerError,
+                    Message = "Событие не было обновлено!"
+                };
+            }
+
+            EventResponse eventResponse = _mapper.ToEventResponse(existingEvent!);
+
+            return new ApiResult<EventResponse>()
+            {
+                IsSuccess = true,
+                Data = eventResponse,
+                Message = $"Событие успешно обновлено {nameof(EventResponse.Id).ToLower()}: {eventResponse.Id}"
+            };
+        }
+        catch (Exception)
+        {
+            return GetInnerError<EventResponse>();
+        }
     }
 
-    public DataResponse<EventResponse> Update(Guid id, EventRequest eventRequest)
+    public ApiResult<EventResponse> Delete(Guid id)
     {
-        throw new NotImplementedException();
+        try
+        {
+            if (!TryGetEventOrResult(id, out var existingEvent, out ApiResult<EventResponse>? errorResult))
+                return errorResult!;
 
-        //Event? foundedEvent = _repository.GetById(id);
+            if (!_repository.Delete(id))
+            {
+                return new ApiResult<EventResponse>()
+                {
+                    IsSuccess = false,
+                    ErrorType = ErrorType.InnerError,
+                    Message = "Событие не было удалено!"
+                };
+            }
 
-        //if (foundedEvent is null)
-        //    return new DataResponse<EventResponse>() { IsSuccess = false, ErrorMessage = $"Не найдено событие по {nameof(Event.Id)}: {id}" };
-
-        //try
-        //{
-        //    _mapper.UpdateEventByEventRequest(foundedEvent, eventRequest);
-
-        //    //bool result = _repository.Update()
-        //}
-        //catch (Exception ex)
-        //{
-        //    return new DataResponse<EventResponse>() { IsSuccess = false, ErrorMessage = ex.Message };
-        //}
-
-        //return new DataResponse<EventResponse>() { IsSuccess = true, Data = _mapper.ToResponseEvent(foundedEvent) };
-    }
-
-    public DataResponse<EventResponse> Delete(Guid id)
-    {
-        Event? foundedEvent = _repository.GetById(id);
-
-        if (foundedEvent is null)
-            return new DataResponse<EventResponse>() { IsSuccess = false, ErrorMessage = $"Не найдено событие по {nameof(Event.Id)}: {id}" };
-
-        bool result = _repository.Delete(id);
-
-        if (!result)
-            return new DataResponse<EventResponse>() { IsSuccess = false, ErrorMessage = "Событие найдено, но не было удалено!" };
-
-        return new DataResponse<EventResponse>() { IsSuccess = true };
+            return new ApiResult<EventResponse>() { IsSuccess = true, Message = $"Событие успешно удалено {nameof(id)}: {id}" };
+        }
+        catch (Exception)
+        {
+            return GetInnerError<EventResponse>();
+        }
     }
 }

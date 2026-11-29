@@ -2,6 +2,7 @@
 
 namespace EventTicketingService.Api.DTOs;
 
+/// <summary>Событие</summary>
 public record EventResponse : EventRequest
 {
     /// <summary>Идентификатор</summary>
