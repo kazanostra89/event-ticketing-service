@@ -2,11 +2,11 @@
 
 namespace EventTicketingService.Api.DTOs;
 
-/// <summary>Мероприятие</summary>
-public record EventRequest
+/// <summary>Событие</summary>
+public record EventRequest : IValidatableObject
 {
     /// <summary>Наименование</summary>
-    [Required(ErrorMessage = "Наименование мероприятия обязательно для заполнения!")]
+    [Required(ErrorMessage = "Наименование события обязательно для заполнения!")]
     [StringLength(150, MinimumLength = 3)]
     public required string Title { get; init; }
 
@@ -15,10 +15,23 @@ public record EventRequest
     public string? Description { get; init; }
 
     /// <summary>Дата начала</summary>
-    [Required(ErrorMessage = "Дата начала мероприятия обязательна!")]
+    [Required(ErrorMessage = "Дата начала события обязательна!")]
     public required DateTime StartAt { get; init; }
 
     /// <summary>Дата окончания</summary>
-    [Required(ErrorMessage = "Дата окончания мероприятия обязательна!")]
+    [Required(ErrorMessage = "Дата окончания события обязательна!")]
     public required DateTime EndAt { get; init; }
+
+    IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
+    {
+        if (StartAt == default)
+            yield return new ValidationResult("Дата начала события обязательна!", [nameof(StartAt)]);
+        else if (StartAt <= DateTime.Now)
+            yield return new ValidationResult("Дата начала события не может быть в прошлом!", [nameof(StartAt)]);
+
+        if (EndAt == default)
+            yield return new ValidationResult("Дата окончания события обязательна!", [nameof(EndAt)]);
+        else if (StartAt != default && EndAt <= StartAt)
+            yield return new ValidationResult("Дата окончания события должна быть позже даты начала!", [nameof(StartAt), nameof(EndAt)]);
+    }
 }

@@ -28,12 +28,6 @@ internal class EventService : IEventService
 
     public DataResponse<EventResponse> Create(EventRequest eventRequest)
     {
-        if (eventRequest.StartAt <= DateTime.Now)
-            return new DataResponse<EventResponse>() { IsSuccess = false, ErrorMessage = "Дата начала события не может быть в прошлом!" };
-
-        if (eventRequest.EndAt <= eventRequest.StartAt)
-            return new DataResponse<EventResponse>() { IsSuccess = false, ErrorMessage = "Дата окончания события должна быть позже даты начала!" };
-
         try
         {
             Event createdEvent = _mapper.ToEvent(eventRequest);

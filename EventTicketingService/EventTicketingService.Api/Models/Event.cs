@@ -39,7 +39,7 @@ public class Event
         set
         {
             if (value < DateTime.Now)
-                throw new ArgumentException("Дата начала события не может быть в прошлом: " + value, nameof(StartAt));
+                throw new ArgumentException("Дата начала события не может быть в прошлом!", nameof(StartAt));
 
             if (EndAt != default && value >= EndAt)
                 throw new ArgumentException("Дата начала события не может быть позже или равна дате окончания!", nameof(StartAt));
@@ -54,8 +54,11 @@ public class Event
         get;
         set
         {
-            if (value <= StartAt)
-                throw new ArgumentException($"Дата окончания события должна быть позже даты начала ({nameof(EndAt)} <= {nameof(StartAt)})!", nameof(EndAt));
+            if (value <= DateTime.Now)
+                throw new ArgumentException("Дата окончания события не может быть в прошлом!", nameof(EndAt));
+
+            if (StartAt != default && value <= StartAt)
+                throw new ArgumentException("Дата окончания события должна быть позже даты начала!", nameof(EndAt));
 
             field = value;
         }
