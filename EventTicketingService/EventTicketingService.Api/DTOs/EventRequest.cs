@@ -7,11 +7,11 @@ public record EventRequest : IValidatableObject
 {
     /// <summary>Наименование</summary>
     [Required(ErrorMessage = "Наименование события обязательно для заполнения!")]
-    [StringLength(150, MinimumLength = 3)]
+    [StringLength(150, MinimumLength = 3, ErrorMessage = "Наименование события должно содержать от {2} до {1} символов!")]
     public required string Title { get; init; }
 
     /// <summary>Описание</summary>
-    [StringLength(1500, ErrorMessage = "Описание не должно превышать 1500 символов!")]
+    [StringLength(1500, ErrorMessage = "Описание не должно превышать {1} символов!")]
     public string? Description { get; init; }
 
     /// <summary>Дата начала</summary>

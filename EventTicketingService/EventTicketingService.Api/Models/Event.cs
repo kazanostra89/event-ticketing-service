@@ -23,7 +23,7 @@ public class Event
         set
         {
             if (String.IsNullOrWhiteSpace(value))
-                throw new ArgumentNullException("Наименование события обязательно для заполнения!");
+                throw new ArgumentException("Наименование события обязательно для заполнения!", nameof(Title));
 
             field = value;
         }
