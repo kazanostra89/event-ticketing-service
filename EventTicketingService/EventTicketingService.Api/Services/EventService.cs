@@ -114,9 +114,9 @@ internal class EventService : IEventService
             if (!TryGetEventOrResult(id, out var existingEvent, out ApiResult<EventResponse>? errorResult))
                 return errorResult!;
 
-            _mapper.UpdateFromRequest(existingEvent!, eventRequest);
+            Event updatedEvent = _mapper.ToUpdatedEvent(existingEvent!, eventRequest);
 
-            if (!_repository.Update(existingEvent!))
+            if (!_repository.Update(updatedEvent!))
             {
                 return new ApiResult<EventResponse>()
                 {

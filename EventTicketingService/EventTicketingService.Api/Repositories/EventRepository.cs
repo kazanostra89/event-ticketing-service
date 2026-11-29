@@ -47,9 +47,7 @@ internal class EventRepository : IEventRepository
 
             if (index != -1)
             {
-                if (!ReferenceEquals(_events[index], eventItem))
-                    _events[index] = eventItem;
-
+                _events[index] = eventItem;
                 result = true;
             }
         }

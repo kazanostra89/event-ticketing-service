@@ -21,9 +21,10 @@ public interface IEventMapper
     EventResponse ToEventResponse(Event eventItem);
 
     /// <summary>
-    /// Обновляет событие данными из запроса.
+    /// Обновляет событие данными из запроса
     /// </summary>
     /// <param name="eventItem">Событие</param>
     /// <param name="eventRequest">Данные запроса</param>
-    void UpdateFromRequest(Event eventItem, EventRequest eventRequest);
+    /// <returns>Обновленная копия события</returns>
+    Event ToUpdatedEvent(Event eventItem, EventRequest eventRequest);
 }

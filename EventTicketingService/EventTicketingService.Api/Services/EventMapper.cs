@@ -19,11 +19,6 @@ internal class EventMapper : IEventMapper
             Description = eventItem.Description
         };
 
-    public void UpdateFromRequest(Event eventItem, EventRequest eventRequest)
-    {
-        eventItem.Title = eventRequest.Title;
-        eventItem.Description = eventRequest.Description;
-        eventItem.StartAt = eventRequest.StartAt;
-        eventItem.EndAt = eventRequest.EndAt;
-    }
+    public Event ToUpdatedEvent(Event existingEvent, EventRequest eventRequest)
+        => existingEvent.WithUpdatedData(eventRequest.Title, eventRequest.StartAt, eventRequest.EndAt, eventRequest.Description);
 }
