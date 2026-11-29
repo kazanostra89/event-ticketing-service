@@ -16,8 +16,8 @@ builder.Services.AddSwaggerGen(options =>
     options.IncludeXmlComments(Path.Combine(AppContext.BaseDirectory, xmlFile));
 });
 
+builder.Services.AddSingleton<IEventRepository, EventRepository>();
 builder.Services.AddTransient<IEventMapper, EventMapper>();
-builder.Services.AddScoped<IEventRepository, EventRepository>();
 builder.Services.AddScoped<IEventService, EventService>();
 
 if (builder.Environment.IsDevelopment())

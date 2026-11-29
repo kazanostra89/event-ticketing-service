@@ -28,7 +28,4 @@ public interface IEventRepository
     /// <summary>Возвращает все события</summary>
     /// <returns>События</returns>
     IReadOnlyCollection<Event> GetAll();
-
-    /// <summary>Количество событий</summary>
-    int Count { get; }
 }

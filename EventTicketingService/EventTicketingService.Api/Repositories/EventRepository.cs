@@ -4,8 +4,8 @@ namespace EventTicketingService.Api.Repositories;
 
 internal class EventRepository : IEventRepository
 {
-    private static readonly Lock _lock = new Lock();
-    private static readonly Lazy<List<Event>> _events = new Lazy<List<Event>>(() => []);
+    private readonly Lock _lock = new Lock();
+    private readonly List<Event> _events = [];
 
     public Event? GetById(Guid id)
     {
@@ -73,14 +73,5 @@ internal class EventRepository : IEventRepository
         }
 
         return result;
-    }
-
-    public int Count
-    {
-        get
-        {
-            lock (_lock)
-                return _events.Value.Count;
-        }
     }
 }
