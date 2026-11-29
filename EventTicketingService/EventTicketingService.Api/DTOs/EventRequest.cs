@@ -2,7 +2,7 @@
 
 namespace EventTicketingService.Api.DTOs;
 
-/// <summary>Событие</summary>
+/// <summary>Событие запроса</summary>
 public record EventRequest : IValidatableObject
 {
     /// <summary>Наименование</summary>

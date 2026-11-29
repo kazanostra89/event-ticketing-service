@@ -1,8 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
+﻿namespace EventTicketingService.Api.DTOs;
 
-namespace EventTicketingService.Api.DTOs;
-
-/// <summary>Событие</summary>
+/// <summary>Событие ответа</summary>
 public record EventResponse : EventRequest
 {
     /// <summary>Идентификатор</summary>

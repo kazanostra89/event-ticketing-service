@@ -2,6 +2,7 @@
 
 namespace EventTicketingService.Api.Repositories;
 
+/// <summary>Интерфейс репозитория для работы с событиями</summary>
 public interface IEventRepository
 {
     /// <summary>Возвращает событие по его идентификатору</summary>

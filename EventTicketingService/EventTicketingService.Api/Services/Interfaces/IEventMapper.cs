@@ -3,11 +3,27 @@ using EventTicketingService.Api.Models;
 
 namespace EventTicketingService.Api.Services.Interfaces;
 
+/// <summary>Интерфейс маппера для преобразования моделей событий</summary>
 public interface IEventMapper
 {
+    /// <summary>
+    /// Преобразует данные запроса в событие
+    /// </summary>
+    /// <param name="eventRequest">Данные запроса</param>
+    /// <returns>Событие</returns>
     Event ToEvent(EventRequest eventRequest);
 
+    /// <summary>
+    /// Преобразует событие в данные ответа
+    /// </summary>
+    /// <param name="eventItem">Событие</param>
+    /// <returns>Данные ответа</returns>
     EventResponse ToEventResponse(Event eventItem);
 
+    /// <summary>
+    /// Обновляет событие данными из запроса.
+    /// </summary>
+    /// <param name="eventItem">Событие</param>
+    /// <param name="eventRequest">Данные запроса</param>
     void UpdateFromRequest(Event eventItem, EventRequest eventRequest);
 }

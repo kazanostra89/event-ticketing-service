@@ -16,10 +16,10 @@ internal class EventService : IEventService
         _repository = repository;
     }
 
-    private static ApiResult<T> GetInnerError<T>() where T : class
+    private static ApiResult<T> GetInnerError<T>()
         => new ApiResult<T>() { IsSuccess = false, Message = "Внутренняя ошибка сервера", ErrorType = ErrorType.InnerError };
 
-    private bool TryGetEventOrResult<T>(Guid id, out Event? existingEvent, out ApiResult<T>? errorResult) where T : class
+    private bool TryGetEventOrResult<T>(Guid id, out Event? existingEvent, out ApiResult<T>? errorResult)
     {
         existingEvent = _repository.GetById(id);
 
