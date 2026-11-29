@@ -5,7 +5,7 @@ namespace EventTicketingService.Api.Repositories;
 internal class EventRepository : IEventRepository
 {
     private static readonly Lock _lock = new Lock();
-    private static readonly Lazy<List<Event>> _events = new Lazy<List<Event>>(() => new List<Event>());
+    private static readonly Lazy<List<Event>> _events = new Lazy<List<Event>>(() => []);
 
     public Event? GetById(Guid id)
     {
@@ -25,9 +25,9 @@ internal class EventRepository : IEventRepository
 
         lock (_lock)
         {
-            Event? foundedEvent = _events.Value.Find(item => item.Id == eventItem.Id);
+            Event? existingEvent = _events.Value.Find(item => item.Id == eventItem.Id);
 
-            if (foundedEvent is null)
+            if (existingEvent is null)
             {
                 _events.Value.Add(eventItem);
                 result = true;
@@ -47,7 +47,9 @@ internal class EventRepository : IEventRepository
 
             if (index != -1)
             {
-                _events.Value[index] = eventItem;
+                if (!ReferenceEquals(_events.Value[index], eventItem))
+                    _events.Value[index] = eventItem;
+
                 result = true;
             }
         }
