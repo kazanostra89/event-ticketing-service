@@ -10,13 +10,13 @@ internal class EventRepository : IEventRepository
     public Event? GetById(Guid id)
     {
         lock (_lock)
-            return _events.Value.FirstOrDefault(item => item.Id == id);
+            return _events.FirstOrDefault(item => item.Id == id);
     }
 
     public IReadOnlyCollection<Event> GetAll()
     {
         lock (_lock)
-            return [.._events.Value];
+            return [.._events];
     }
 
     public bool Add(Event eventItem)
@@ -25,11 +25,11 @@ internal class EventRepository : IEventRepository
 
         lock (_lock)
         {
-            Event? existingEvent = _events.Value.Find(item => item.Id == eventItem.Id);
+            Event? existingEvent = _events.Find(item => item.Id == eventItem.Id);
 
             if (existingEvent is null)
             {
-                _events.Value.Add(eventItem);
+                _events.Add(eventItem);
                 result = true;
             }
         }
@@ -43,12 +43,12 @@ internal class EventRepository : IEventRepository
 
         lock (_lock)
         {
-            int index = _events.Value.FindIndex(item => item.Id == eventItem.Id);
+            int index = _events.FindIndex(item => item.Id == eventItem.Id);
 
             if (index != -1)
             {
-                if (!ReferenceEquals(_events.Value[index], eventItem))
-                    _events.Value[index] = eventItem;
+                if (!ReferenceEquals(_events[index], eventItem))
+                    _events[index] = eventItem;
 
                 result = true;
             }
@@ -63,11 +63,11 @@ internal class EventRepository : IEventRepository
 
         lock (_lock)
         {
-            int index = _events.Value.FindIndex(item => item.Id == id);
+            int index = _events.FindIndex(item => item.Id == id);
 
             if (index != -1)
             {
-                _events.Value.RemoveAt(index);
+                _events.RemoveAt(index);
                 result = true;
             }
         }
