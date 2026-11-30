@@ -10,14 +10,7 @@ internal class EventMapper : IEventMapper
         => new Event(requestEvent.Title, requestEvent.StartAt, requestEvent.EndAt, requestEvent.Description);
 
     public EventResponse ToEventResponse(Event eventItem)
-        => new EventResponse()
-        {
-            Id = eventItem.Id,
-            Title = eventItem.Title,
-            StartAt = eventItem.StartAt,
-            EndAt = eventItem.EndAt,
-            Description = eventItem.Description
-        };
+        => new EventResponse(eventItem.Id, eventItem.Title, eventItem.Description, eventItem.StartAt, eventItem.EndAt);
 
     public Event ToUpdatedEvent(Event existingEvent, EventRequest eventRequest)
         => existingEvent.WithUpdatedData(eventRequest.Title, eventRequest.StartAt, eventRequest.EndAt, eventRequest.Description);

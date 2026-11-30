@@ -1,20 +1,9 @@
 ﻿namespace EventTicketingService.Api.DTOs;
 
 /// <summary>Событие ответа</summary>
-public record EventResponse
-{
-    /// <summary>Идентификатор</summary>
-    public required Guid Id { get; init; }
-
-    /// <summary>Наименование</summary>
-    public required string Title { get; init; }
-
-    /// <summary>Описание</summary>
-    public string? Description { get; init; }
-
-    /// <summary>Дата начала</summary>
-    public required DateTime StartAt { get; init; }
-
-    /// <summary>Дата окончания</summary>
-    public required DateTime EndAt { get; init; }
-}
+/// <param name="Id">Идентификатор</param>
+/// <param name="Title">Наименование</param>
+/// <param name="Description">Описание</param>
+/// <param name="StartAt">Дата начала</param>
+/// <param name="EndAt">Дата окончания</param>
+public record EventResponse(Guid Id, string Title, string? Description, DateTime StartAt, DateTime EndAt);

@@ -3,9 +3,11 @@ using System.Text.Json.Serialization;
 using EventTicketingService.Api.Repositories;
 using EventTicketingService.Api.Services;
 using EventTicketingService.Api.Services.Interfaces;
+using Microsoft.AspNetCore.Diagnostics;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddProblemDetails();
 builder.Services.AddControllers()
     .AddJsonOptions(options => options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull);
 
@@ -17,8 +19,8 @@ builder.Services.AddSwaggerGen(options =>
 });
 
 builder.Services.AddSingleton<IEventRepository, EventRepository>();
-builder.Services.AddTransient<IEventMapper, EventMapper>();
 builder.Services.AddScoped<IEventService, EventService>();
+builder.Services.AddTransient<IEventMapper, EventMapper>();
 
 if (builder.Environment.IsDevelopment())
 {
@@ -30,6 +32,28 @@ if (builder.Environment.IsDevelopment())
 }
 
 var app = builder.Build();
+
+app.UseExceptionHandler(exceptionApp =>
+{
+    exceptionApp.Run(async context =>
+    {
+        Exception? exception = context.Features.Get<IExceptionHandlerFeature>()?.Error;
+
+        (int statusCode, string title) = exception switch
+        {
+            ArgumentException => (StatusCodes.Status400BadRequest, "Ошибка валидации данных"),
+            _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера")
+        };
+
+        context.Response.StatusCode = statusCode;
+
+        await Results.Problem(
+            statusCode: statusCode,
+            title: title,
+            detail: app.Environment.IsDevelopment() ? exception?.ToString() : null
+        ).ExecuteAsync(context);
+    });
+});
 
 if (app.Environment.IsDevelopment())
 {

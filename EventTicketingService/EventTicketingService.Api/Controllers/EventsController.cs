@@ -22,15 +22,12 @@ public class EventsController : ControllerBase
     /// </summary>
     /// <returns>События</returns>
     /// <response code="200">События успешно получены</response>
-    /// <response code="500">Внутренняя ошибка сервера</response>
     [HttpGet]
-    [ProducesResponseType(typeof(ApiResult<EventResponse[]>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiResult<EventResponse[]>), StatusCodes.Status500InternalServerError)]
-    public ActionResult<ApiResult<EventResponse[]>> GetAll()
+    [ProducesResponseType(typeof(EventResponse[]), StatusCodes.Status200OK)]
+    public ActionResult<EventResponse[]> GetAll()
     {
-        ApiResult<EventResponse[]> result = _eventService.GetAll();
-
-        return result.IsSuccess ? Ok(result) : StatusCode(StatusCodes.Status500InternalServerError, result);
+        EventResponse[] result = _eventService.GetAll();
+        return Ok(result);
     }
 
     /// <summary>
@@ -40,19 +37,13 @@ public class EventsController : ControllerBase
     /// <returns>Событие</returns>
     /// <response code="200">Событие найдено</response>
     /// <response code="404">Событие с указанным идентификатором не найдено</response>
-    /// <response code="500">Внутренняя ошибка сервера</response>
     [HttpGet("{id:guid}")]
-    [ProducesResponseType(typeof(ApiResult<EventResponse>), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ApiResult<EventResponse>), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(ApiResult<EventResponse>), StatusCodes.Status500InternalServerError)]
-    public ActionResult<ApiResult<EventResponse>> GetById(Guid id)
+    [ProducesResponseType(typeof(EventResponse), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public ActionResult<EventResponse> GetById(Guid id)
     {
-        ApiResult<EventResponse> result = _eventService.GetById(id);
-
-        if (!result.IsSuccess)
-            return result.ErrorType == ErrorType.NotFound ? NotFound(result) : StatusCode(StatusCodes.Status500InternalServerError, result);
-
-        return Ok(result);
+        EventResponse? result = _eventService.GetById(id);
+        return result is not null ? Ok(result) : EventNotFound(id);
     }
 
     /// <summary>
@@ -62,18 +53,13 @@ public class EventsController : ControllerBase
     /// <returns>Событие</returns>
     /// <response code="201">Событие успешно создано</response>
     /// <response code="400">Некорректные данные</response>
-    /// <response code="500">Внутренняя ошибка сервера</response>
     [HttpPost]
-    [ProducesResponseType(typeof(ApiResult<EventResponse>), StatusCodes.Status201Created)]
+    [ProducesResponseType(typeof(EventResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ApiResult<EventResponse>), StatusCodes.Status500InternalServerError)]
-    public ActionResult<ApiResult<EventResponse>> Create(EventRequest eventRequest)
+    public ActionResult<EventResponse> Create(EventRequest eventRequest)
     {
-        ApiResult<EventResponse> result = _eventService.Create(eventRequest);
-
-        return result.IsSuccess
-            ? CreatedAtAction(nameof(GetById), new { id = result.Data!.Id }, result)
-            : StatusCode(StatusCodes.Status500InternalServerError, result);
+        EventResponse result = _eventService.Create(eventRequest);
+        return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
     }
 
     /// <summary>
@@ -85,20 +71,14 @@ public class EventsController : ControllerBase
     /// <response code="200">Событие успешно обновлено</response>
     /// <response code="400">Некорректные данные</response>
     /// <response code="404">Событие с указанным идентификатором не найдено</response>
-    ///<response code="500">Внутренняя ошибка сервера</response>
     [HttpPut("{id:guid}")]
-    [ProducesResponseType(typeof(ApiResult<EventResponse>), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(EventResponse), StatusCodes.Status200OK)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ApiResult<EventResponse>), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(ApiResult<EventResponse>), StatusCodes.Status500InternalServerError)]
-    public ActionResult<ApiResult<EventResponse>> Update(Guid id, EventRequest eventRequest)
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public ActionResult<EventResponse> Update(Guid id, EventRequest eventRequest)
     {
-        ApiResult<EventResponse> result = _eventService.Update(id, eventRequest);
-
-        if (!result.IsSuccess)
-            return result.ErrorType == ErrorType.NotFound ? NotFound(result) : StatusCode(StatusCodes.Status500InternalServerError, result);
-
-        return Ok(result);
+        EventResponse? result = _eventService.Update(id, eventRequest);
+        return result is not null ? Ok(result) : EventNotFound(id);
     }
 
     /// <summary>
@@ -108,18 +88,12 @@ public class EventsController : ControllerBase
     /// <returns>Результат удаления</returns>
     /// <response code="204">Событие успешно удалено</response>
     /// <response code="404">Событие с указанным идентификатором не найдено</response>
-    /// <response code="500">Внутренняя ошибка сервера</response>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(ApiResult<EventResponse>), StatusCodes.Status404NotFound)]
-    [ProducesResponseType(typeof(ApiResult<EventResponse>), StatusCodes.Status500InternalServerError)]
-    public ActionResult<ApiResult<EventResponse>> Delete(Guid id)
-    {
-        ApiResult<EventResponse> result = _eventService.Delete(id);
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    public IActionResult Delete(Guid id)
+        => _eventService.Delete(id) ? NoContent() : EventNotFound(id);
 
-        if (!result.IsSuccess)
-            return result.ErrorType == ErrorType.NotFound ? NotFound(result) : StatusCode(StatusCodes.Status500InternalServerError, result);
-
-        return Ok(result);
-    }
+    private ObjectResult EventNotFound(Guid id)
+        => Problem(statusCode: StatusCodes.Status404NotFound, title: "Событие не найдено!", detail: $"Не найдено событие по {nameof(id)}: {id}");
 }
