@@ -16,17 +16,17 @@ public record EventRequest : IValidatableObject
 
     /// <summary>Дата начала</summary>
     [Required(ErrorMessage = "Дата начала события обязательна!")]
-    public required DateTime StartAt { get; init; }
+    public required DateTimeOffset StartAt { get; init; }
 
     /// <summary>Дата окончания</summary>
     [Required(ErrorMessage = "Дата окончания события обязательна!")]
-    public required DateTime EndAt { get; init; }
+    public required DateTimeOffset EndAt { get; init; }
 
     IEnumerable<ValidationResult> IValidatableObject.Validate(ValidationContext validationContext)
     {
         if (StartAt == default)
             yield return new ValidationResult("Дата начала события обязательна!", [nameof(StartAt)]);
-        else if (StartAt <= DateTime.Now)
+        else if (StartAt <= DateTimeOffset.UtcNow)
             yield return new ValidationResult("Дата начала события не может быть в прошлом!", [nameof(StartAt)]);
 
         if (EndAt == default)
