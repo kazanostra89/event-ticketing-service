@@ -49,7 +49,7 @@ internal class EventService : IEventService
         Event updatedEvent = _mapper.ToUpdatedEvent(existingEvent, eventRequest);
 
         if (!_repository.Update(updatedEvent))
-            throw new InvalidOperationException("Событие не было обновлено!");
+            return null;
 
         return _mapper.ToEventResponse(updatedEvent);
     }

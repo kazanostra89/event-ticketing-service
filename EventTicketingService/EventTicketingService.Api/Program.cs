@@ -55,6 +55,8 @@ app.UseExceptionHandler(exceptionApp =>
     });
 });
 
+app.UseStatusCodePages();
+
 if (app.Environment.IsDevelopment())
 {
     app.UseSwagger();

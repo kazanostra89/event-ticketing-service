@@ -7,7 +7,6 @@ namespace EventTicketingService.Api.Controllers;
 /// <summary>Контроллер для управления событиями</summary>
 [ApiController]
 [Route("api/[controller]")]
-[Produces("application/json")]
 public class EventsController : ControllerBase
 {
     private readonly IEventService _eventService;
