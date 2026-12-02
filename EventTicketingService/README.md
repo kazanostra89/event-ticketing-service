@@ -1,0 +1,67 @@
+﻿## Проект первого спринта
+* REST Web-API для управления событиями
+
+## Структура решения
+* `EventTicketingService.Api` - основной проект REST Web-API:
+  * `Controllers/` - HTTP-эндпоинты `EventsController`
+  * `Services/` - бизнес-логика `EventService`, преобразование моделей `EventMapper` и интерфейсы (`Services/Interfaces/`)
+  * `Repositories/` - хранилище данных в памяти `EventRepository` и интерфейс `IEventRepository`
+  * `Models/` - доменные сущности `Event`
+  * `DTOs/` - модели запросов `EventRequest` и ответов `EventResponse`
+
+## Запуск проекта
+
+### Версия .NET
+* .NET 10.0 SDK
+
+### Через .NET CLI
+
+Перейти в папку проекта `EventTicketingService.Api`:
+```bash
+cd EventTicketingService/EventTicketingService.Api
+```
+
+Выполните сборку и запуск:
+```bash
+dotnet build
+dotnet run
+```
+
+После запуска документация Swagger UI будет доступна по адресу:
+* HTTP: `http://localhost:5007/swagger`
+* HTTPS (при запуске с профилем `https`): `https://localhost:7176/swagger`
+
+### Через Visual Studio
+1. Открыть файл решения `EventTicketingService.slnx`
+2. Убедиться, что проект `EventTicketingService.Api` выбран в качестве запускаемого
+3. Выбрать профиль запуска `https` или `http`
+4. Нажать `F5`, браузер автоматически откроет страницу Swagger UI
+
+## Документация API (`/api/Events`)
+
+### Эндпоинты
+
+| Метод | Маршрут | Описание | Коды ответов |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/Events` | Получить список всех событий | `200` |
+| `GET` | `/api/Events/{id}` | Получить событие по идентификатору (`Guid`) | `200`, `404` |
+| `POST` | `/api/Events` | Создать новое событие (`EventRequest`) | `201`, `400` |
+| `PUT` | `/api/Events/{id}` | Обновить событие по идентификатору (`Guid`, `EventRequest`) | `200`, `400`, `404` |
+| `DELETE` | `/api/Events/{id}` | Удалить событие по идентификатору (`Guid`) | `204`, `404` |
+
+### Пример тела запроса (`POST /api/Events` и `PUT /api/Events/{id}`)
+
+```JSON
+{
+  "title": "Наименование события",
+  "description": "Описание события",
+  "startAt": "2027-02-01T07:34:57.743Z",
+  "endAt": "2027-02-02T07:34:57.743Z"
+}
+```
+
+### Общее (архитектурные решения)
+1. В `EventRepository` реализовано хранилище в памяти с синхронизацией доступа (`Lock`), репозиторий зарегистрирован в DI как `Singleton`
+2. Доменная модель `Event` сделана неизменяемой с валидацией инвариантов в конструкторе и безопасным созданием обновлённой копии при `PUT`
+3. Для работы с датами и временем используется `DateTimeOffset` (в формате UTC)
+4. Входящие DTO (`EventRequest`) валидируются атрибутами и `IValidatableObject`, а все ошибки возвращаются в едином стандартном формате `ProblemDetails` через глобальный обработчик исключений
