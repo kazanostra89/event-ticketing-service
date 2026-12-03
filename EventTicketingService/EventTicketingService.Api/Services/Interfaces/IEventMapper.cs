@@ -9,9 +9,9 @@ public interface IEventMapper
     /// <summary>
     /// Преобразует данные запроса в событие
     /// </summary>
-    /// <param name="eventRequest">Данные запроса</param>
+    /// <param name="createEventRequest">Данные запроса</param>
     /// <returns>Событие</returns>
-    Event ToEvent(EventRequest eventRequest);
+    Event ToEvent(CreateEventRequest createEventRequest);
 
     /// <summary>
     /// Преобразует событие в данные ответа

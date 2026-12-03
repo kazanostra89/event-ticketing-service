@@ -29,9 +29,9 @@ internal class EventService : IEventService
         return _mapper.ToEventResponse(existingEvent);
     }
 
-    public EventResponse Create(EventRequest eventRequest)
+    public EventResponse Create(CreateEventRequest createEventRequest)
     {
-        Event createdEvent = _mapper.ToEvent(eventRequest);
+        Event createdEvent = _mapper.ToEvent(createEventRequest);
 
         if (!_repository.Add(createdEvent))
             throw new InvalidOperationException("Событие не было создано!");

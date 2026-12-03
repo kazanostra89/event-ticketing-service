@@ -6,8 +6,8 @@ namespace EventTicketingService.Api.Services;
 
 internal class EventMapper : IEventMapper
 {
-    public Event ToEvent(EventRequest eventRequest)
-        => new Event(eventRequest.Title!, eventRequest.StartAt!.Value, eventRequest.EndAt!.Value, eventRequest.Description);
+    public Event ToEvent(CreateEventRequest createEventRequest)
+        => new Event(createEventRequest.Title!, createEventRequest.StartAt!.Value, createEventRequest.EndAt!.Value, createEventRequest.Description);
 
     public EventResponse ToEventResponse(Event eventItem)
         => new EventResponse(eventItem.Id, eventItem.Title, eventItem.Description, eventItem.StartAt, eventItem.EndAt);

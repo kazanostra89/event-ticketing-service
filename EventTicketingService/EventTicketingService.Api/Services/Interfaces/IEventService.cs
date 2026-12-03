@@ -21,9 +21,9 @@ public interface IEventService
     /// <summary>
     /// Создаёт новое событие
     /// </summary>
-    /// <param name="eventRequest">Данные запроса для создания события</param>
+    /// <param name="createEventRequest">Данные запроса для создания события</param>
     /// <returns>Созданное событие</returns>
-    EventResponse Create(EventRequest eventRequest);
+    EventResponse Create(CreateEventRequest createEventRequest);
 
     /// <summary>
     /// Обновляет данные события по идентификатору

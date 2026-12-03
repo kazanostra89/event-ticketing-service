@@ -11,25 +11,45 @@ public class Event
     /// <param name="endAt">Дата окончания</param>
     /// <param name="description">Описание</param>
     public Event(string title, DateTimeOffset startAt, DateTimeOffset endAt, string? description = null)
-        : this(Guid.NewGuid(), title, startAt, endAt, description) { }
+        : this(Guid.NewGuid(), title, startAt, endAt, description)
+    {
+        if (startAt <= DateTimeOffset.UtcNow)
+            throw new ArgumentException("Дата начала события не может быть в прошлом!", nameof(startAt));
+    }
 
     private Event(Guid id, string title, DateTimeOffset startAt, DateTimeOffset endAt, string? description = null)
     {
-        if (string.IsNullOrWhiteSpace(title))
+        if (String.IsNullOrWhiteSpace(title))
             throw new ArgumentException("Наименование события обязательно для заполнения!", nameof(title));
-
-        if (startAt <= DateTimeOffset.UtcNow)
-            throw new ArgumentException("Дата начала события не может быть в прошлом!", nameof(startAt));
 
         if (endAt <= startAt)
             throw new ArgumentException("Дата окончания события должна быть позже даты начала!", nameof(endAt));
 
         Id = id;
         Title = title;
-        StartAt = startAt;
-        EndAt = endAt;
+        StartAt = startAt.ToUniversalTime();
+        EndAt = endAt.ToUniversalTime();
         Description = description;
     }
+
+    /// <summary>
+    /// Возвращает обновленную копию события
+    /// </summary>
+    /// <param name="title">Наименование</param>
+    /// <param name="startAt">Дата начала</param>
+    /// <param name="endAt">Дата окончания</param>
+    /// <param name="description">Описание</param>
+    /// <returns>Обновленная копия события</returns>
+    public Event WithUpdatedData(string title, DateTimeOffset startAt, DateTimeOffset endAt, string? description = null)
+    {
+        DateTimeOffset startAtUtc = startAt.ToUniversalTime();
+
+        if (startAtUtc != StartAt && startAtUtc <= DateTimeOffset.UtcNow)
+            throw new ArgumentException("Дата начала события не может быть в прошлом!", nameof(startAt));
+
+        return new Event(Id, title, startAt, endAt, description);
+    }
+
 
     /// <summary>Идентификатор</summary>
     public Guid Id { get; }
@@ -45,15 +65,4 @@ public class Event
 
     /// <summary>Дата окончания</summary>
     public DateTimeOffset EndAt { get; }
-
-    /// <summary>
-    /// Возвращает обновленную копию события
-    /// </summary>
-    /// <param name="title">Наименование</param>
-    /// <param name="startAt">Дата начала</param>
-    /// <param name="endAt">Дата окончания</param>
-    /// <param name="description">Описание</param>
-    /// <returns>Обновленная копия события</returns>
-    public Event WithUpdatedData(string title, DateTimeOffset startAt, DateTimeOffset endAt, string? description = null)
-        => new Event(Id, title, startAt, endAt, description);
 }

@@ -48,16 +48,16 @@ public class EventsController : ControllerBase
     /// <summary>
     /// Создать новое событие
     /// </summary>
-    /// <param name="eventRequest">Данные для создания события</param>
+    /// <param name="createEventRequest">Данные для создания события</param>
     /// <returns>Событие</returns>
     /// <response code="201">Событие успешно создано</response>
     /// <response code="400">Некорректные данные</response>
     [HttpPost]
     [ProducesResponseType(typeof(EventResponse), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    public ActionResult<EventResponse> Create(EventRequest eventRequest)
+    public ActionResult<EventResponse> Create(CreateEventRequest createEventRequest)
     {
-        EventResponse result = _eventService.Create(eventRequest);
+        EventResponse result = _eventService.Create(createEventRequest);
         return CreatedAtAction(nameof(GetById), new { id = result.Id }, result);
     }
 
