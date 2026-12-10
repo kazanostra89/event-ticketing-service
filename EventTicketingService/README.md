@@ -4,10 +4,12 @@
 ## Структура решения
 * `EventTicketingService.Api` - основной проект REST Web-API:
   * `Controllers/` - HTTP-эндпоинты `EventsController`
-  * `Services/` - бизнес-логика `EventService`, преобразование моделей `EventMapper` и интерфейсы (`Services/Interfaces/`)
-  * `Repositories/` - хранилище данных в памяти `EventRepository` и интерфейс `IEventRepository`
-  * `Models/` - доменные сущности `Event`
   * `DTOs/` - модели запросов `EventRequest`, `CreateEventRequest` и ответов `EventResponse`
+  * `Exceptions/` - прикладные исключения `NotFoundException` и `DomainValidationException`
+  * `Middleware/` - глобальный обработчик исключений `GlobalExceptionHandlingMiddleware`
+  * `Models/` - доменные сущности `Event`
+  * `Repositories/` - хранилище данных в памяти `EventRepository` и интерфейс `IEventRepository`
+  * `Services/` - бизнес-логика `EventService`, преобразование моделей `EventMapper` и интерфейсы (`Services/Interfaces/`)
 
 ## Запуск проекта
 
@@ -66,4 +68,10 @@ dotnet run
 1. В `EventRepository` реализовано хранилище в памяти с синхронизацией доступа (`Lock`), репозиторий зарегистрирован в DI как `Singleton`
 2. Доменная модель `Event` сделана неизменяемой с валидацией инвариантов в конструкторе и безопасным созданием обновлённой копии при `PUT`
 3. Для работы с датами и временем используется `DateTimeOffset` (в формате UTC)
-4. Входящие DTO (`EventRequest`) валидируются атрибутами и `IValidatableObject`, а все ошибки возвращаются в едином стандартном формате `ProblemDetails` через глобальный обработчик исключений
+4. Входящие DTO (`EventRequest`) валидируются атрибутами и `IValidatableObject`, а все ошибки возвращаются в едином стандартном формате RFC 9457 `ProblemDetails`/`ValidationProblemDetails` через глобальный обработчик исключений `GlobalExceptionHandlingMiddleware`
+
+
+### Для ревью по 2-му спринту
+* Исправил необязательные замечания
+* Когда делал `GlobalExceptionHandlingMiddleware`, заметил, что в `UseExceptionHandler` у меня ответ при статусе 400 отличался от ответа контроллера при валидации. Поэтому, для статуса 400 создаю сейчас `ValidationProblemDetails`, одинаково в обоих случаях.
+* Нашел и использую для записи данных в ответ `IProblemDetailsService`. При тестах тип контента сбрасывался у меня, а также не все члены типа `ValidationProblemDetails` сериализовались.

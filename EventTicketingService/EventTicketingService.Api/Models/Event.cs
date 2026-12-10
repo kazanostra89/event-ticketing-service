@@ -1,4 +1,6 @@
-﻿namespace EventTicketingService.Api.Models;
+﻿using EventTicketingService.Api.Exceptions;
+
+namespace EventTicketingService.Api.Models;
 
 /// <summary>Событие</summary>
 public class Event
@@ -14,16 +16,16 @@ public class Event
         : this(Guid.NewGuid(), title, startAt, endAt, description)
     {
         if (startAt <= DateTimeOffset.UtcNow)
-            throw new ArgumentException("Дата начала события не может быть в прошлом!", nameof(startAt));
+            throw new DomainValidationException("Дата начала события не может быть в прошлом!", nameof(StartAt));
     }
 
     private Event(Guid id, string title, DateTimeOffset startAt, DateTimeOffset endAt, string? description = null)
     {
         if (String.IsNullOrWhiteSpace(title))
-            throw new ArgumentException("Наименование события обязательно для заполнения!", nameof(title));
+            throw new DomainValidationException("Наименование события обязательно для заполнения!", nameof(Title));
 
         if (endAt <= startAt)
-            throw new ArgumentException("Дата окончания события должна быть позже даты начала!", nameof(endAt));
+            throw new DomainValidationException("Дата окончания события должна быть позже даты начала!", nameof(EndAt));
 
         Id = id;
         Title = title;
@@ -45,7 +47,7 @@ public class Event
         DateTimeOffset startAtUtc = startAt.ToUniversalTime();
 
         if (startAtUtc != StartAt && startAtUtc <= DateTimeOffset.UtcNow)
-            throw new ArgumentException("Дата начала события не может быть в прошлом!", nameof(startAt));
+            throw new DomainValidationException("Дата начала события не может быть в прошлом!", nameof(StartAt));
 
         return new Event(Id, title, startAt, endAt, description);
     }

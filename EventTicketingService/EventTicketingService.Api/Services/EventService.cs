@@ -1,4 +1,5 @@
 ﻿using EventTicketingService.Api.DTOs;
+using EventTicketingService.Api.Exceptions;
 using EventTicketingService.Api.Models;
 using EventTicketingService.Api.Repositories;
 using EventTicketingService.Api.Services.Interfaces;
@@ -19,12 +20,10 @@ internal class EventService : IEventService
     public EventResponse[] GetAll()
         => _repository.GetAll().Select(item => _mapper.ToEventResponse(item)).ToArray();
 
-    public EventResponse? GetById(Guid id)
+    public EventResponse GetById(Guid id)
     {
-        Event? existingEvent = _repository.GetById(id);
-
-        if (existingEvent is null)
-            return null;
+        Event existingEvent = _repository.GetById(id)
+            ?? throw new NotFoundException($"Не найдено событие по {nameof(id)}: {id}");
 
         return _mapper.ToEventResponse(existingEvent);
     }
@@ -39,21 +38,21 @@ internal class EventService : IEventService
         return _mapper.ToEventResponse(createdEvent);
     }
 
-    public EventResponse? Update(Guid id, EventRequest eventRequest)
+    public EventResponse Update(Guid id, EventRequest eventRequest)
     {
-        Event? existingEvent = _repository.GetById(id);
-
-        if (existingEvent is null)
-            return null;
+        Event existingEvent = _repository.GetById(id)
+            ?? throw new NotFoundException($"Не найдено событие по {nameof(id)}: {id}");
 
         Event updatedEvent = _mapper.ToUpdatedEvent(existingEvent, eventRequest);
 
-        if (!_repository.Update(updatedEvent))
-            return null;
-
-        return _mapper.ToEventResponse(updatedEvent);
+        return _repository.Update(updatedEvent)
+            ? _mapper.ToEventResponse(updatedEvent)
+            : throw new NotFoundException($"Не найдено событие по {nameof(id)}: {id}");
     }
 
-    public bool Delete(Guid id)
-        => _repository.Delete(id);
+    public void Delete(Guid id)
+    {
+        if (!_repository.Delete(id))
+            throw new NotFoundException($"Не найдено событие по {nameof(id)}: {id}");
+    }
 }

@@ -15,8 +15,8 @@ public interface IEventService
     /// Возвращает событие по идентификатору
     /// </summary>
     /// <param name="id">Идентификатор события</param>
-    /// <returns>Событие или null при его отсутствии</returns>
-    EventResponse? GetById(Guid id);
+    /// <returns>Событие</returns>
+    EventResponse GetById(Guid id);
 
     /// <summary>
     /// Создаёт новое событие
@@ -30,13 +30,12 @@ public interface IEventService
     /// </summary>
     /// <param name="id">Идентификатор события</param>
     /// <param name="eventRequest">Данные запроса для обновления события</param>
-    /// <returns>Обновленное событие или null при его отсутствии</returns>
-    EventResponse? Update(Guid id, EventRequest eventRequest);
+    /// <returns>Обновленное событие</returns>
+    EventResponse Update(Guid id, EventRequest eventRequest);
 
     /// <summary>
     /// Удаляет событие по идентификатору
     /// </summary>
     /// <param name="id">Идентификатор события</param>
-    /// <returns>Успешность удаления события</returns>
-    bool Delete(Guid id);
+    void Delete(Guid id);
 }

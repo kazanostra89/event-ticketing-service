@@ -1,4 +1,5 @@
 ﻿using EventTicketingService.Api.DTOs;
+using EventTicketingService.Api.Exceptions;
 using EventTicketingService.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -38,11 +39,11 @@ public class EventsController : ControllerBase
     /// <response code="404">Событие с указанным идентификатором не найдено</response>
     [HttpGet("{id:guid}")]
     [ProducesResponseType(typeof(EventResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public ActionResult<EventResponse> GetById(Guid id)
     {
-        EventResponse? result = _eventService.GetById(id);
-        return result is not null ? Ok(result) : EventNotFound(id);
+        EventResponse eventResponse = _eventService.GetById(id);
+        return Ok(eventResponse);
     }
 
     /// <summary>
@@ -54,7 +55,7 @@ public class EventsController : ControllerBase
     /// <response code="400">Некорректные данные</response>
     [HttpPost]
     [ProducesResponseType(typeof(EventResponse), StatusCodes.Status201Created)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
     public ActionResult<EventResponse> Create(CreateEventRequest createEventRequest)
     {
         EventResponse result = _eventService.Create(createEventRequest);
@@ -72,12 +73,12 @@ public class EventsController : ControllerBase
     /// <response code="404">Событие с указанным идентификатором не найдено</response>
     [HttpPut("{id:guid}")]
     [ProducesResponseType(typeof(EventResponse), StatusCodes.Status200OK)]
-    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public ActionResult<EventResponse> Update(Guid id, EventRequest eventRequest)
     {
-        EventResponse? result = _eventService.Update(id, eventRequest);
-        return result is not null ? Ok(result) : EventNotFound(id);
+        EventResponse eventResponse = _eventService.Update(id, eventRequest);
+        return Ok(eventResponse);
     }
 
     /// <summary>
@@ -89,10 +90,10 @@ public class EventsController : ControllerBase
     /// <response code="404">Событие с указанным идентификатором не найдено</response>
     [HttpDelete("{id:guid}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
-    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound)]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
     public IActionResult Delete(Guid id)
-        => _eventService.Delete(id) ? NoContent() : EventNotFound(id);
-
-    private ObjectResult EventNotFound(Guid id)
-        => Problem(statusCode: StatusCodes.Status404NotFound, title: "Событие не найдено!", detail: $"Не найдено событие по {nameof(id)}: {id}");
+    {
+        _eventService.Delete(id);
+        return NoContent();
+    }
 }
