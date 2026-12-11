@@ -8,8 +8,9 @@ public interface IEventService
     /// <summary>
     /// Возвращает события
     /// </summary>
+    /// <param name="eventFilter">Фильтр событий</param>
     /// <returns>События</returns>
-    EventResponse[] GetAll();
+    EventResponse[] GetAll(EventFilter? eventFilter);
 
     /// <summary>
     /// Возвращает событие по идентификатору

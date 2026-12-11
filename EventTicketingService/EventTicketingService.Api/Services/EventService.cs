@@ -17,8 +17,21 @@ internal class EventService : IEventService
         _repository = repository;
     }
 
-    public EventResponse[] GetAll()
-        => _repository.GetAll().Select(item => _mapper.ToEventResponse(item)).ToArray();
+    public EventResponse[] GetAll(EventFilter? eventFilter)
+    {
+        IEnumerable<Event> events = _repository.GetAll();
+
+        if (!String.IsNullOrWhiteSpace(eventFilter?.Title))
+            events = events.Where(item => item.Title.Contains(eventFilter.Title, StringComparison.OrdinalIgnoreCase));
+
+        if (eventFilter?.From != null)
+            events = events.Where(item => item.StartAt >= eventFilter.From);
+
+        if (eventFilter?.To != null)
+            events = events.Where(item => item.EndAt <= eventFilter.To);
+
+        return events.Select(item => _mapper.ToEventResponse(item)).ToArray();
+    }
 
     public EventResponse GetById(Guid id)
     {

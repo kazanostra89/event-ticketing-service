@@ -1,5 +1,4 @@
 ﻿using EventTicketingService.Api.DTOs;
-using EventTicketingService.Api.Exceptions;
 using EventTicketingService.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,13 +19,14 @@ public class EventsController : ControllerBase
     /// <summary>
     /// Получить список всех событий
     /// </summary>
+    /// <param name="eventFilter">Фильтр событий</param>
     /// <returns>События</returns>
     /// <response code="200">События успешно получены</response>
     [HttpGet]
     [ProducesResponseType(typeof(EventResponse[]), StatusCodes.Status200OK)]
-    public ActionResult<EventResponse[]> GetAll()
+    public ActionResult<EventResponse[]> GetAll([FromQuery] EventFilter eventFilter)
     {
-        EventResponse[] result = _eventService.GetAll();
+        EventResponse[] result = _eventService.GetAll(eventFilter);
         return Ok(result);
     }
 
