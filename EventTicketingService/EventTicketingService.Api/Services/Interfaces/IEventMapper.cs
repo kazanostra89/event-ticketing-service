@@ -1,4 +1,5 @@
-﻿using EventTicketingService.Api.DTOs;
+﻿using EventTicketingService.Api.DTOs.Request;
+using EventTicketingService.Api.DTOs.Response;
 using EventTicketingService.Api.Models;
 
 namespace EventTicketingService.Api.Services.Interfaces;

@@ -1,4 +1,4 @@
-﻿namespace EventTicketingService.Api.DTOs;
+﻿namespace EventTicketingService.Api.DTOs.Response;
 
 /// <summary>Событие ответа</summary>
 /// <param name="Id">Идентификатор</param>

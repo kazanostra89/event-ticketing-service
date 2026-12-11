@@ -1,4 +1,5 @@
-﻿using EventTicketingService.Api.DTOs;
+﻿using EventTicketingService.Api.DTOs.Request;
+using EventTicketingService.Api.DTOs.Response;
 
 namespace EventTicketingService.Api.Services.Interfaces;
 
@@ -6,11 +7,12 @@ namespace EventTicketingService.Api.Services.Interfaces;
 public interface IEventService
 {
     /// <summary>
-    /// Возвращает события
+    /// Возвращает результат пагинации событий
     /// </summary>
     /// <param name="eventFilter">Фильтр событий</param>
-    /// <returns>События</returns>
-    EventResponse[] GetAll(EventFilter? eventFilter);
+    /// <param name="paginationFilter">Пагинация</param>
+    /// <returns>Результат пагинации</returns>
+    PaginatedResult GetAll(EventFilter? eventFilter, PaginationFilter paginationFilter);
 
     /// <summary>
     /// Возвращает событие по идентификатору

@@ -1,4 +1,5 @@
-﻿using EventTicketingService.Api.DTOs;
+﻿using EventTicketingService.Api.DTOs.Request;
+using EventTicketingService.Api.DTOs.Response;
 using EventTicketingService.Api.Exceptions;
 using EventTicketingService.Api.Models;
 using EventTicketingService.Api.Repositories;
@@ -17,7 +18,7 @@ internal class EventService : IEventService
         _repository = repository;
     }
 
-    public EventResponse[] GetAll(EventFilter? eventFilter)
+    public PaginatedResult GetAll(EventFilter? eventFilter, PaginationFilter paginationFilter)
     {
         IEnumerable<Event> events = _repository.GetAll();
 
@@ -30,7 +31,19 @@ internal class EventService : IEventService
         if (eventFilter?.To != null)
             events = events.Where(item => item.EndAt <= eventFilter.To);
 
-        return events.Select(item => _mapper.ToEventResponse(item)).ToArray();
+        int page = paginationFilter.Page;
+        int pageSize = paginationFilter.PageSize;
+
+        Event[] filteredEvents = events.ToArray();
+
+        EventResponse[] paginatedEvents = filteredEvents
+            .OrderBy(item => item.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(item => _mapper.ToEventResponse(item))
+            .ToArray();
+
+        return new PaginatedResult(filteredEvents.Length, paginatedEvents, page, paginatedEvents.Length);
     }
 
     public EventResponse GetById(Guid id)

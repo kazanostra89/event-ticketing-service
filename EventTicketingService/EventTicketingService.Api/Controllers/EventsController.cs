@@ -1,4 +1,5 @@
-﻿using EventTicketingService.Api.DTOs;
+﻿using EventTicketingService.Api.DTOs.Request;
+using EventTicketingService.Api.DTOs.Response;
 using EventTicketingService.Api.Services.Interfaces;
 using Microsoft.AspNetCore.Mvc;
 
@@ -20,13 +21,15 @@ public class EventsController : ControllerBase
     /// Получить список всех событий
     /// </summary>
     /// <param name="eventFilter">Фильтр событий</param>
-    /// <returns>События</returns>
-    /// <response code="200">События успешно получены</response>
+    /// <param name="paginationFilter">Пагинация</param>
+    /// <returns>Результат пагинации</returns>
+    /// <response code="200">Результат пагинации успешно получен</response>
     [HttpGet]
-    [ProducesResponseType(typeof(EventResponse[]), StatusCodes.Status200OK)]
-    public ActionResult<EventResponse[]> GetAll([FromQuery] EventFilter eventFilter)
+    [ProducesResponseType(typeof(PaginatedResult), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    public ActionResult<PaginatedResult> GetAll([FromQuery] EventFilter eventFilter, [FromQuery] PaginationFilter paginationFilter)
     {
-        EventResponse[] result = _eventService.GetAll(eventFilter);
+        PaginatedResult result = _eventService.GetAll(eventFilter, paginationFilter);
         return Ok(result);
     }
 

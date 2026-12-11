@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace EventTicketingService.Api.DTOs;
+namespace EventTicketingService.Api.DTOs.Request;
 
 /// <summary>Запрос создания события</summary>
 public record CreateEventRequest : EventRequest

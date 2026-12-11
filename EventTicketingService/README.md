@@ -4,7 +4,8 @@
 ## Структура решения
 * `EventTicketingService.Api` - основной проект REST Web-API:
   * `Controllers/` - HTTP-эндпоинты `EventsController`
-  * `DTOs/` - модели запросов `EventRequest`, `CreateEventRequest` и ответов `EventResponse`
+  * `DTOs/Request/` - модели запросов `EventRequest`, `CreateEventRequest`, `EventFilter`, `PaginationFilter`
+  * `DTOs/Response/` - модели ответов `EventResponse`, `PaginatedResult`
   * `Exceptions/` - прикладные исключения `NotFoundException` и `DomainValidationException`
   * `Middleware/` - глобальный обработчик исключений `GlobalExceptionHandlingMiddleware`
   * `Models/` - доменные сущности `Event`
@@ -45,7 +46,7 @@ dotnet run
 
 | Метод | Маршрут | Описание | Коды ответов |
 | :--- | :--- | :--- | :--- |
-| `GET` | `/api/Events` | Получить список всех событий | `200` |
+| `GET` | `/api/Events` | Получить список всех событий с фильтрацией (`EventFilter`) и пагинацией (`PaginationFilter`) | `200`, `400` |
 | `GET` | `/api/Events/{id}` | Получить событие по идентификатору (`Guid`) | `200`, `404` |
 | `POST` | `/api/Events` | Создать новое событие (`CreateEventRequest`) | `201`, `400` |
 | `PUT` | `/api/Events/{id}` | Обновить событие по идентификатору (`Guid`, `EventRequest`) | `200`, `400`, `404` |
@@ -69,9 +70,12 @@ dotnet run
 2. Доменная модель `Event` сделана неизменяемой с валидацией инвариантов в конструкторе и безопасным созданием обновлённой копии при `PUT`
 3. Для работы с датами и временем используется `DateTimeOffset` (в формате UTC)
 4. Входящие DTO (`EventRequest`) валидируются атрибутами и `IValidatableObject`, а все ошибки возвращаются в едином стандартном формате RFC 9457 `ProblemDetails`/`ValidationProblemDetails` через глобальный обработчик исключений `GlobalExceptionHandlingMiddleware`
+5. Для списка событий (`GET /api/Events`) реализованы регистронезависимая фильтрация (`EventFilter`) по наименованию и диапазону дат, а также пагинация (`PaginationFilter`/`PaginatedResult`) в сервисе `EventService` с помощью LINQ
 
 
 ### Для ревью по 2-му спринту
 * Исправил необязательные замечания
-* Когда делал `GlobalExceptionHandlingMiddleware`, заметил, что в `UseExceptionHandler` у меня ответ при статусе 400 отличался от ответа контроллера при валидации. Поэтому, для статуса 400 создаю сейчас `ValidationProblemDetails`, одинаково в обоих случаях.
-* Нашел и использую для записи данных в ответ `IProblemDetailsService`. При тестах тип контента сбрасывался у меня, а также не все члены типа `ValidationProblemDetails` сериализовались.
+* Когда делал `GlobalExceptionHandlingMiddleware`, заметил, что в `UseExceptionHandler` у меня ответ при статусе 400 отличался от ответа контроллера при валидации. Поэтому, для статуса 400 создаю сейчас `ValidationProblemDetails`, одинаково в обоих случаях
+* Нашел и использую для записи данных в ответ `IProblemDetailsService`. При тестах тип контента сбрасывался у меня, а также не все члены типа `ValidationProblemDetails` сериализовались
+* Для атрибутов `ProducesResponseType` пришлось указывать `Content-Type` т.к. он некорректно (отсутствовал верный вариант) отображался в Swagger UI
+* DTO `EventFilter` и `PaginationFilter` без поддержки null т.к. при тестировании обнаружил, что он обязательно создает их экземпляры сам, даже если не передаем параметры запроса

@@ -1,6 +1,6 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 
-namespace EventTicketingService.Api.DTOs;
+namespace EventTicketingService.Api.DTOs.Request;
 
 /// <summary>Фильтр событий</summary>
 public sealed record EventFilter

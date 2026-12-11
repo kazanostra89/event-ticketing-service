@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace EventTicketingService.Api.DTOs;
+namespace EventTicketingService.Api.DTOs.Request;
 
 /// <summary>Событие запроса</summary>
 public record EventRequest : IValidatableObject
