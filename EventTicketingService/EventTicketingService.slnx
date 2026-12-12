@@ -3,4 +3,5 @@
     <File Path="README.md" />
   </Folder>
   <Project Path="EventTicketingService.Api/EventTicketingService.Api.csproj" />
+  <Project Path="EventTicketingService.Tests/EventTicketingService.Tests.csproj" Id="bc35f59f-cab0-4c4a-bb01-ba41bbab5a06" />
 </Solution>
