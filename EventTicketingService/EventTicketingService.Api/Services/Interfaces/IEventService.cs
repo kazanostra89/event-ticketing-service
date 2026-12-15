@@ -1,4 +1,5 @@
-﻿using EventTicketingService.Api.DTOs;
+﻿using EventTicketingService.Api.DTOs.Request;
+using EventTicketingService.Api.DTOs.Response;
 
 namespace EventTicketingService.Api.Services.Interfaces;
 
@@ -6,37 +7,38 @@ namespace EventTicketingService.Api.Services.Interfaces;
 public interface IEventService
 {
     /// <summary>
-    /// Возвращает события
+    /// Возвращает результат пагинации событий
     /// </summary>
-    /// <returns>События</returns>
-    EventResponse[] GetAll();
+    /// <param name="eventFilter">Фильтр событий</param>
+    /// <param name="paginationFilter">Пагинация</param>
+    /// <returns>Результат пагинации</returns>
+    PaginatedResult GetAll(EventFilter? eventFilter, PaginationFilter paginationFilter);
 
     /// <summary>
     /// Возвращает событие по идентификатору
     /// </summary>
     /// <param name="id">Идентификатор события</param>
-    /// <returns>Событие или null при его отсутствии</returns>
-    EventResponse? GetById(Guid id);
+    /// <returns>Событие</returns>
+    EventResponse GetById(Guid id);
 
     /// <summary>
     /// Создаёт новое событие
     /// </summary>
-    /// <param name="eventRequest">Данные запроса для создания события</param>
+    /// <param name="createEventRequest">Данные запроса для создания события</param>
     /// <returns>Созданное событие</returns>
-    EventResponse Create(EventRequest eventRequest);
+    EventResponse Create(CreateEventRequest createEventRequest);
 
     /// <summary>
     /// Обновляет данные события по идентификатору
     /// </summary>
     /// <param name="id">Идентификатор события</param>
     /// <param name="eventRequest">Данные запроса для обновления события</param>
-    /// <returns>Обновленное событие или null при его отсутствии</returns>
-    EventResponse? Update(Guid id, EventRequest eventRequest);
+    /// <returns>Обновленное событие</returns>
+    EventResponse Update(Guid id, EventRequest eventRequest);
 
     /// <summary>
     /// Удаляет событие по идентификатору
     /// </summary>
     /// <param name="id">Идентификатор события</param>
-    /// <returns>Успешность удаления события</returns>
-    bool Delete(Guid id);
+    void Delete(Guid id);
 }

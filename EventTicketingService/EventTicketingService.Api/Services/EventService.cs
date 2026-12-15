@@ -1,4 +1,6 @@
-﻿using EventTicketingService.Api.DTOs;
+﻿using EventTicketingService.Api.DTOs.Request;
+using EventTicketingService.Api.DTOs.Response;
+using EventTicketingService.Api.Exceptions;
 using EventTicketingService.Api.Models;
 using EventTicketingService.Api.Repositories;
 using EventTicketingService.Api.Services.Interfaces;
@@ -16,22 +18,45 @@ internal class EventService : IEventService
         _repository = repository;
     }
 
-    public EventResponse[] GetAll()
-        => _repository.GetAll().Select(item => _mapper.ToEventResponse(item)).ToArray();
-
-    public EventResponse? GetById(Guid id)
+    public PaginatedResult GetAll(EventFilter? eventFilter, PaginationFilter paginationFilter)
     {
-        Event? existingEvent = _repository.GetById(id);
+        IEnumerable<Event> events = _repository.GetAll();
 
-        if (existingEvent is null)
-            return null;
+        if (!String.IsNullOrWhiteSpace(eventFilter?.Title))
+            events = events.Where(item => item.Title.Contains(eventFilter.Title, StringComparison.OrdinalIgnoreCase));
+
+        if (eventFilter?.From != null)
+            events = events.Where(item => item.StartAt >= eventFilter.From);
+
+        if (eventFilter?.To != null)
+            events = events.Where(item => item.EndAt <= eventFilter.To);
+
+        int page = paginationFilter.Page;
+        int pageSize = paginationFilter.PageSize;
+
+        Event[] filteredEvents = events.ToArray();
+
+        EventResponse[] paginatedEvents = filteredEvents
+            .OrderBy(item => item.Id)
+            .Skip((page - 1) * pageSize)
+            .Take(pageSize)
+            .Select(item => _mapper.ToEventResponse(item))
+            .ToArray();
+
+        return new PaginatedResult(filteredEvents.Length, paginatedEvents, page, paginatedEvents.Length);
+    }
+
+    public EventResponse GetById(Guid id)
+    {
+        Event existingEvent = _repository.GetById(id)
+            ?? throw new NotFoundException($"Не найдено событие по {nameof(id)}: {id}");
 
         return _mapper.ToEventResponse(existingEvent);
     }
 
-    public EventResponse Create(EventRequest eventRequest)
+    public EventResponse Create(CreateEventRequest createEventRequest)
     {
-        Event createdEvent = _mapper.ToEvent(eventRequest);
+        Event createdEvent = _mapper.ToEvent(createEventRequest);
 
         if (!_repository.Add(createdEvent))
             throw new InvalidOperationException("Событие не было создано!");
@@ -39,21 +64,21 @@ internal class EventService : IEventService
         return _mapper.ToEventResponse(createdEvent);
     }
 
-    public EventResponse? Update(Guid id, EventRequest eventRequest)
+    public EventResponse Update(Guid id, EventRequest eventRequest)
     {
-        Event? existingEvent = _repository.GetById(id);
-
-        if (existingEvent is null)
-            return null;
+        Event existingEvent = _repository.GetById(id)
+            ?? throw new NotFoundException($"Не найдено событие по {nameof(id)}: {id}");
 
         Event updatedEvent = _mapper.ToUpdatedEvent(existingEvent, eventRequest);
 
-        if (!_repository.Update(updatedEvent))
-            throw new InvalidOperationException("Событие не было обновлено!");
-
-        return _mapper.ToEventResponse(updatedEvent);
+        return _repository.Update(updatedEvent)
+            ? _mapper.ToEventResponse(updatedEvent)
+            : throw new NotFoundException($"Не найдено событие по {nameof(id)}: {id}");
     }
 
-    public bool Delete(Guid id)
-        => _repository.Delete(id);
+    public void Delete(Guid id)
+    {
+        if (!_repository.Delete(id))
+            throw new NotFoundException($"Не найдено событие по {nameof(id)}: {id}");
+    }
 }

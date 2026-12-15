@@ -16,7 +16,7 @@ internal class EventRepository : IEventRepository
     public IReadOnlyCollection<Event> GetAll()
     {
         lock (_lock)
-            return [.._events];
+            return [.. _events];
     }
 
     public bool Add(Event eventItem)
@@ -27,7 +27,7 @@ internal class EventRepository : IEventRepository
         {
             Event? existingEvent = _events.Find(item => item.Id == eventItem.Id);
 
-            if (existingEvent is null)
+            if (existingEvent == null)
             {
                 _events.Add(eventItem);
                 result = true;
