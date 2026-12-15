@@ -513,4 +513,22 @@ public class EventServiceTests
         Assert.Equal(paramName, exception.ParamName);
         Assert.Equal(errorMessage, exception.Message);
     }
+
+    [Fact]
+    [Trait("Category", "Exceptions")]
+    public void Delete_NonExistingId_ShouldThrowNotFoundException()
+    {
+        // Arrange
+        Guid id = Guid.NewGuid();
+        string errorMessage = $"Не найдено событие по {nameof(id)}: {id}";
+
+        _mockRepository.Setup(r => r.Delete(id)).Returns(false);
+
+        // Act & Assert
+        var exception = Assert.Throws<NotFoundException>(() => _eventService.Delete(id));
+
+        _mockRepository.Verify(r => r.Delete(id), Times.Once());
+
+        Assert.Equal(errorMessage, exception.Message);
+    }
 }
