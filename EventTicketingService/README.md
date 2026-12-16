@@ -102,6 +102,40 @@ dotnet test --filter "Category=CRUD"
   "endAt": "2027-02-02T07:34:57.743Z"
 }
 ```
+### Пример запроса с фильтрацией и пагинацией
+
+```http
+GET /api/Events?title=Выступление&from=2027-01-01T10:00:00Z&page=1&pageSize=10
+```
+
+### Пример ответа при ошибке (`404 Not Found` - `ProblemDetails`)
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.5",
+  "title": "Ресурс не найден!",
+  "status": 404,
+  "detail": "Не найдено событие по id: 00000000-0000-0000-0000-000000000000",
+  "traceId": "00-106db61e5cb244ffa507bad493bed192-025a7665751a4c79-00"
+}
+```
+
+### Пример ответа при ошибке (`400 Bad Request` - `ValidationProblemDetails`)
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": {
+    "Title": [
+      "Наименование события обязательно для заполнения!",
+      "Наименование события должно содержать от 3 до 150 символов!"
+    ]
+  },
+  "traceId": "00-eacab73c89084a35bd5b1999ae6a6dbb-55e35d412df0b657-00"
+}
+```
 
 Примечание: в свойствах StartAt и EndAt необходимо явно указывать часовой пояс в формате ISO 8601 (например, Z для UTC или +03:00 / +05:00), так как без указания пояса сервер подставит свой локальный часовой пояс. Все даты внутри сервиса приводятся к UTC (+00:00)
 
