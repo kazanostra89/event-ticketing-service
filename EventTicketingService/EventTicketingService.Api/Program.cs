@@ -2,6 +2,7 @@ using System.Reflection;
 using System.Text.Json.Serialization;
 using EventTicketingService.Api.Middleware;
 using EventTicketingService.Api.Repositories;
+using EventTicketingService.Api.Repositories.Interfaces;
 using EventTicketingService.Api.Services;
 using EventTicketingService.Api.Services.Interfaces;
 

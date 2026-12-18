@@ -1,6 +1,6 @@
 ﻿using EventTicketingService.Api.Models;
 
-namespace EventTicketingService.Api.Repositories;
+namespace EventTicketingService.Api.Repositories.Interfaces;
 
 /// <summary>Интерфейс репозитория для работы с событиями</summary>
 public interface IEventRepository

@@ -1,8 +1,9 @@
 ﻿using EventTicketingService.Api.Models;
+using EventTicketingService.Api.Repositories.Interfaces;
 
 namespace EventTicketingService.Api.Repositories;
 
-internal class EventRepository : IEventRepository
+internal sealed class EventRepository : IEventRepository
 {
     private readonly Lock _lock = new Lock();
     private readonly List<Event> _events = [];

@@ -2,12 +2,12 @@
 using EventTicketingService.Api.DTOs.Response;
 using EventTicketingService.Api.Exceptions;
 using EventTicketingService.Api.Models;
-using EventTicketingService.Api.Repositories;
+using EventTicketingService.Api.Repositories.Interfaces;
 using EventTicketingService.Api.Services.Interfaces;
 
 namespace EventTicketingService.Api.Services;
 
-internal class EventService : IEventService
+internal sealed class EventService : IEventService
 {
     private readonly IEventMapper _mapper;
     private readonly IEventRepository _repository;

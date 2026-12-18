@@ -5,7 +5,7 @@ using EventTicketingService.Api.Services.Interfaces;
 
 namespace EventTicketingService.Api.Services;
 
-internal class EventMapper : IEventMapper
+internal sealed class EventMapper : IEventMapper
 {
     public Event ToEvent(CreateEventRequest createEventRequest)
         => new Event(createEventRequest.Title!, createEventRequest.StartAt!.Value, createEventRequest.EndAt!.Value, createEventRequest.Description);

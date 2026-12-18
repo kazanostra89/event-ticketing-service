@@ -3,7 +3,7 @@
 namespace EventTicketingService.Api.Models;
 
 /// <summary>Событие</summary>
-public class Event
+public sealed class Event
 {
     /// <summary>
     /// Инициализирует новый экземпляр события
