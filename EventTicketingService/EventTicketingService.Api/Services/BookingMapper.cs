@@ -7,5 +7,5 @@ namespace EventTicketingService.Api.Services;
 internal sealed class BookingMapper : IBookingMapper
 {
     public BookingResponse ToBookingResponse(Booking booking)
-    => new BookingResponse(booking.Id, booking.EventId, booking.Status, booking.CreatedAt, booking.ProcessedAt);
+        => new BookingResponse(booking.Id, booking.EventId, booking.Status, booking.CreatedAt, booking.ProcessedAt);
 }

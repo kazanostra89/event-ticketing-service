@@ -100,6 +100,7 @@ public class GlobalExceptionHandlingMiddleware
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Ресурс не найден!"),
             DomainValidationException => (StatusCodes.Status400BadRequest, "Ошибка валидации данных!"),
+            OperationCanceledException => (StatusCodes.Status499ClientClosedRequest, "Клиент отменил запрос!"),
             _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера!")
         };
 }

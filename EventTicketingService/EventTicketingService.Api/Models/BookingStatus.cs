@@ -1,6 +1,9 @@
-﻿namespace EventTicketingService.Api.Models;
+﻿using System.Text.Json.Serialization;
+
+namespace EventTicketingService.Api.Models;
 
 /// <summary>Статус брони</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
 public enum BookingStatus
 {
     /// <summary>Создана, ожидает обработки</summary>

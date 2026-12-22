@@ -11,7 +11,7 @@ internal sealed class EventRepository : IEventRepository
     public Event? GetById(Guid id)
     {
         lock (_lock)
-            return _events.FirstOrDefault(item => item.Id == id);
+            return _events.Find(item => item.Id == id);
     }
 
     public IReadOnlyCollection<Event> GetAll()

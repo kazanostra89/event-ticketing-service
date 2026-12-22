@@ -6,9 +6,9 @@ namespace EventTicketingService.Api.Repositories.Interfaces;
 public interface IBookingRepository
 {
     /// <summary>Возвращает бронь по его идентификатору</summary>
-    /// <param name="bookingId">Идентификатор</param>
+    /// <param name="id">Идентификатор</param>
     /// <returns>Бронь или null в случаи ее отсутствия</returns>
-    Booking? GetById(Guid bookingId);
+    Booking? GetById(Guid id);
 
     /// <summary>Добавить бронь</summary>
     /// <param name="booking">Бронь</param>

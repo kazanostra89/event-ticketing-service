@@ -24,6 +24,11 @@ builder.Services.AddSingleton<IEventRepository, EventRepository>();
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddTransient<IEventMapper, EventMapper>();
 
+builder.Services.AddSingleton<IBookingRepository, BookingRepository>();
+builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddTransient<IBookingMapper, BookingMapper>();
+
+
 if (builder.Environment.IsDevelopment())
 {
     builder.Host.UseDefaultServiceProvider(options =>

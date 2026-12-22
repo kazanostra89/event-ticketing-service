@@ -8,10 +8,10 @@ internal sealed class BookingRepository : IBookingRepository
     private readonly Lock _lock = new Lock();
     private readonly List<Booking> _bookings = [];
 
-    public Booking? GetById(Guid bookingId)
+    public Booking? GetById(Guid id)
     {
         lock (_lock)
-            return _bookings.FirstOrDefault(item => item.Id == bookingId);
+            return _bookings.Find(item => item.Id == id);
     }
 
     public bool Add(Booking booking)
