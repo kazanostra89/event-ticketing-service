@@ -15,4 +15,8 @@
     <InternalsVisibleTo Include="EventTicketingService.Tests" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="BackgroundServices\" />
+  </ItemGroup>
+
 </Project>

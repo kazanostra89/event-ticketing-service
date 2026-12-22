@@ -1,7 +1,7 @@
 ﻿namespace EventTicketingService.Api.Exceptions;
 
 /// <summary>Исключение, которое возникает при отсутствии запрашиваемого ресурса</summary>
-public class NotFoundException : Exception
+public sealed class NotFoundException : Exception
 {
     /// <summary>
     /// Инициализирует новый экземпляр

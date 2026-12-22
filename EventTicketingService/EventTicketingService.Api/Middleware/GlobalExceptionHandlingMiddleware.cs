@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EventTicketingService.Api.Middleware;
 
 /// <summary>Глобальный обработчик исключений</summary>
-public class GlobalExceptionHandlingMiddleware
+public sealed class GlobalExceptionHandlingMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly IHostEnvironment _hostEnvironment;

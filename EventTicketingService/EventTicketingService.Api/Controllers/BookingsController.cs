@@ -7,7 +7,7 @@ namespace EventTicketingService.Api.Controllers;
 /// <summary>Контроллер для управления бронированием</summary>
 [ApiController]
 [Route("api/[controller]")]
-public class BookingsController : ControllerBase
+public sealed class BookingsController : ControllerBase
 {
     private readonly IBookingService _bookingService;
 
