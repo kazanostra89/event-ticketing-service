@@ -1,0 +1,118 @@
+﻿using EventTicketingService.Api.DTOs.Response;
+using EventTicketingService.Api.Models;
+using EventTicketingService.Api.Repositories.Interfaces;
+using EventTicketingService.Api.Services;
+using EventTicketingService.Api.Services.Interfaces;
+using Moq;
+
+namespace EventTicketingService.Tests;
+
+public class BookingServiceTests
+{
+    private readonly List<Event> _dataEvents;
+    private readonly BookingService _bookingService;
+    private readonly Mock<IBookingMapper> _mockBookingMapper;
+    private readonly Mock<IEventRepository> _mockEventRepository;
+    private readonly Mock<IBookingRepository> _mockBookingRepository;
+
+    public BookingServiceTests()
+    {
+        #region DataEvents
+        _dataEvents = new List<Event>()
+        {
+            new Event(
+                "Событие №1",
+                new DateTimeOffset(2027, 6, 10, 12, 0, 0, TimeSpan.Zero),
+                new DateTimeOffset(2027, 6, 10, 22, 0, 0, TimeSpan.Zero),
+                "Описание №1")
+        };
+        #endregion
+
+        _mockBookingMapper = new Mock<IBookingMapper>();
+        _mockEventRepository = new Mock<IEventRepository>();
+        _mockBookingRepository = new Mock<IBookingRepository>();
+
+        _bookingService = new BookingService(_mockBookingMapper.Object, _mockEventRepository.Object, _mockBookingRepository.Object);
+
+        _mockBookingMapper
+            .Setup(m => m.ToBookingResponse(It.IsAny<Booking>()))
+            .Returns((Booking b) => new BookingResponse(b.Id, b.EventId, b.Status, b.CreatedAt, b.ProcessedAt));
+    }
+
+    [Fact]
+    [Trait("Category", "CRUD")]
+    public async Task GetBookingByIdAsync_ExistingId_ReturnsBooking()
+    {
+        // Arrange
+        Event expectedEvent = _dataEvents.First();
+        Guid guidEvent = expectedEvent.Id;
+
+        Booking expectedBooking = new Booking(guidEvent);
+        Guid guidBooking = expectedBooking.Id;
+
+        _mockBookingRepository.Setup(r => r.GetById(guidBooking)).Returns(expectedBooking);
+
+        // Act
+        BookingResponse response = await _bookingService.GetBookingByIdAsync(guidBooking, CancellationToken.None);
+
+        // Assert
+        _mockBookingRepository.Verify(r => r.GetById(guidBooking), Times.Once());
+        _mockBookingMapper.Verify(m => m.ToBookingResponse(expectedBooking), Times.Once());
+
+        Assert.Null(response.ProcessedAt);
+        Assert.Equal(guidBooking, response.Id);
+        Assert.Equal(guidEvent, response.EventId);
+        Assert.Equal(expectedBooking.Status, response.Status);
+        Assert.Equal(expectedBooking.CreatedAt, response.CreatedAt);
+    }
+
+    [Fact]
+    [Trait("Category", "CRUD")]
+    public async Task CreateBookingAsync_ExistingEvent_CreatesAndReturnsBooking()
+    {
+        // Arrange
+        Event expectedEvent = _dataEvents.First();
+        Guid guidEvent = expectedEvent.Id;
+
+        _mockEventRepository.Setup(r => r.GetById(guidEvent)).Returns(expectedEvent);
+        _mockBookingRepository.Setup(r => r.Add(It.IsAny<Booking>())).Returns(true);
+
+        // Act
+        BookingResponse response = await _bookingService.CreateBookingAsync(guidEvent, CancellationToken.None);
+
+        // Assert
+        _mockEventRepository.Verify(r => r.GetById(guidEvent), Times.Once());
+        _mockBookingRepository.Verify(r => r.Add(It.IsAny<Booking>()), Times.Once());
+        _mockBookingMapper.Verify(m => m.ToBookingResponse(It.IsAny<Booking>()), Times.Once());
+
+        Assert.Null(response.ProcessedAt);
+        Assert.Equal(guidEvent, response.EventId);
+        Assert.Equal(BookingStatus.Pending, response.Status);
+    }
+
+    [Fact]
+    [Trait("Category", "CRUD")]
+    public async Task CreateBookingAsync_MultipleBookingsForSameEvent_CreatesWithUniqueIds()
+    {
+        // Arrange
+        const int expectedCountBookings = 5;
+        Event expectedEvent = _dataEvents.First();
+        Guid guidEvent = expectedEvent.Id;
+
+        _mockEventRepository.Setup(r => r.GetById(guidEvent)).Returns(expectedEvent);
+        _mockBookingRepository.Setup(r => r.Add(It.IsAny<Booking>())).Returns(true);
+
+        // Act
+        List<BookingResponse> responses = new List<BookingResponse>();
+
+        for (int i = 0; i < expectedCountBookings; i++)
+            responses.Add(await _bookingService.CreateBookingAsync(guidEvent, CancellationToken.None));
+
+        // Assert
+        _mockEventRepository.Verify(r => r.GetById(guidEvent), Times.Exactly(expectedCountBookings));
+        _mockBookingRepository.Verify(r => r.Add(It.IsAny<Booking>()), Times.Exactly(expectedCountBookings));
+        _mockBookingMapper.Verify(m => m.ToBookingResponse(It.IsAny<Booking>()), Times.Exactly(expectedCountBookings));
+
+        Assert.Equal(expectedCountBookings, responses.DistinctBy(item => item.Id).Count());
+    }
+}
