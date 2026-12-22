@@ -21,15 +21,22 @@ public sealed class Booking
         CreatedAt = DateTimeOffset.UtcNow;
     }
 
+    private Booking(Booking booking, BookingStatus status)
+    {
+        Id = booking.Id;
+        Status = status;
+        EventId = booking.EventId;
+        CreatedAt = booking.CreatedAt;
+        ProcessedAt = DateTimeOffset.UtcNow;
+    }
+
     /// <summary>
     /// Изменить статус брони
     /// </summary>
     /// <param name="status">Статус брони</param>
-    public void ChangeStatus(BookingStatus status)
-    {
-        Status = status;
-        ProcessedAt = DateTimeOffset.UtcNow;
-    }
+    /// <returns>Бронь</returns>
+    public Booking ChangeStatus(BookingStatus status)
+        => new Booking(this, status);
 
 
     /// <summary>Идентификатор</summary>
@@ -39,11 +46,11 @@ public sealed class Booking
     public Guid EventId { get; }
 
     /// <summary>Статус брони</summary>
-    public BookingStatus Status { get; private set; }
+    public BookingStatus Status { get; }
 
     /// <summary>Дата создания брони</summary>
     public DateTimeOffset CreatedAt { get; }
 
     /// <summary>Дата обработки брони</summary>
-    public DateTimeOffset? ProcessedAt { get; private set; }
+    public DateTimeOffset? ProcessedAt { get; }
 }

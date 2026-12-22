@@ -113,7 +113,7 @@ public sealed class EventsController : ControllerBase
     /// <param name="id">Идентификатор</param>
     /// <param name="cancellationToken">Токен отмены операции</param>
     /// <returns>Бронь</returns>
-    /// <response code="202">Бронь на создании</response>
+    /// <response code="202">Созданная бронь в статусе ожидания</response>
     /// <response code="400">Некорректные данные</response>
     /// <response code="404">Событие с указанным идентификатором не найдено</response>
     /// <response code="499">Запрос отменен</response>

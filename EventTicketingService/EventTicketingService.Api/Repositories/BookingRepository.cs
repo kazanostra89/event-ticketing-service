@@ -14,6 +14,14 @@ internal sealed class BookingRepository : IBookingRepository
             return _bookings.Find(item => item.Id == id);
     }
 
+    public bool TryGetPending(out Booking? booking)
+    {
+        lock (_lock)
+            booking = _bookings.FirstOrDefault(item => item.Status == BookingStatus.Pending);
+
+        return booking != null;
+    }
+
     public bool Add(Booking booking)
     {
         bool result = false;
@@ -32,4 +40,21 @@ internal sealed class BookingRepository : IBookingRepository
         return result;
     }
 
+    public bool Update(Booking booking)
+    {
+        bool result = false;
+
+        lock (_lock)
+        {
+            int index = _bookings.FindIndex(item => item.Id == booking.Id);
+
+            if (index != -1)
+            {
+                _bookings[index] = booking;
+                result = true;
+            }
+        }
+
+        return result;
+    }
 }

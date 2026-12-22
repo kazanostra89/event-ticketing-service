@@ -14,4 +14,16 @@ public interface IBookingRepository
     /// <param name="booking">Бронь</param>
     /// <returns>Результат добавления брони</returns>
     bool Add(Booking booking);
+
+    /// <summary>Обновить бронь</summary>
+    /// <param name="booking">Бронь</param>
+    /// <returns>Результат обновления брони</returns>
+    bool Update(Booking booking);
+
+    /// <summary>
+    /// Возвращает бронь, ожидающую обработки
+    /// </summary>
+    /// <param name="booking">Найденная бронь в статусе BookingStatus.Pending или null, если таких броней нет</param>
+    /// <returns>True, если бронь найдена, в противном случае - false</returns>
+    bool TryGetPending(out Booking? booking);
 }
