@@ -35,8 +35,8 @@ internal sealed class BookingService : IBookingService
     {
         token.ThrowIfCancellationRequested();
 
-        Event? existingEvent = _eventRepository.GetById(eventId)
-            ?? throw new NotFoundException($"Не найдено событие по {nameof(eventId)}: {eventId}");
+        if (_eventRepository.GetById(eventId) == null)
+            throw new NotFoundException($"Не найдено событие по {nameof(eventId)}: {eventId}");
 
         Booking booking = new Booking(eventId);
 
