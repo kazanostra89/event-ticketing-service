@@ -383,6 +383,8 @@ public class EventServiceTests
         // Act & Assert
         var exception = Assert.Throws<NotFoundException>(() => _eventService.GetById(id));
 
+        _mockRepository.Verify(r => r.GetById(id), Times.Once());
+
         Assert.Equal(errorMessage, exception.Message);
     }
 
@@ -407,6 +409,8 @@ public class EventServiceTests
 
         // Act & Assert
         NotFoundException exception = Assert.Throws<NotFoundException>(() => _eventService.Update(id, eventRequest));
+
+        _mockRepository.Verify(r => r.GetById(id), Times.Once());
 
         Assert.Equal(errorMessage, exception.Message);
     }

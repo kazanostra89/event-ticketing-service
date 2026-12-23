@@ -1,5 +1,7 @@
 ﻿using EventTicketingService.Api.DTOs.Response;
+using EventTicketingService.Api.Exceptions;
 using EventTicketingService.Api.Models;
+using EventTicketingService.Api.Repositories;
 using EventTicketingService.Api.Repositories.Interfaces;
 using EventTicketingService.Api.Services;
 using EventTicketingService.Api.Services.Interfaces;
@@ -17,7 +19,6 @@ public class BookingServiceTests
 
     public BookingServiceTests()
     {
-        #region DataEvents
         _dataEvents = new List<Event>()
         {
             new Event(
@@ -26,7 +27,6 @@ public class BookingServiceTests
                 new DateTimeOffset(2027, 6, 10, 22, 0, 0, TimeSpan.Zero),
                 "Описание №1")
         };
-        #endregion
 
         _mockBookingMapper = new Mock<IBookingMapper>();
         _mockEventRepository = new Mock<IEventRepository>();
@@ -144,5 +144,68 @@ public class BookingServiceTests
         Assert.Equal(guidEvent, response.EventId);
         Assert.Equal(expectedBooking.CreatedAt, response.CreatedAt);
         Assert.Equal(expectedBooking.ProcessedAt, response.ProcessedAt);
+    }
+
+    [Fact]
+    [Trait("Category", "Exceptions")]
+    public async Task GetBookingByIdAsync_NonExistingId_ShouldThrowNotFoundException()
+    {
+        // Arrange
+        Guid id = Guid.NewGuid();
+        string errorMessage = $"Не найдена бронь по {nameof(id)}: {id}";
+
+        _mockBookingRepository.Setup(r => r.GetById(id)).Returns((Booking?)null);
+
+        // Act & Assert
+        var exception = await Assert
+            .ThrowsAsync<NotFoundException>(() => _bookingService.GetBookingByIdAsync(id, CancellationToken.None));
+
+        _mockBookingRepository.Verify(r => r.GetById(id), Times.Once());
+
+        Assert.Equal(errorMessage, exception.Message);
+    }
+
+    [Fact]
+    [Trait("Category", "Exceptions")]
+    public async Task CreateBookingAsync_NonExistingEventId_ShouldThrowNotFoundException()
+    {
+        // Arrange
+        Guid eventId = Guid.NewGuid();
+        string errorMessage = $"Не найдено событие по {nameof(eventId)}: {eventId}";
+
+        _mockEventRepository.Setup(r => r.GetById(eventId)).Returns((Event?)null);
+
+        // Act & Assert
+        var exception = await Assert
+            .ThrowsAsync<NotFoundException>(() => _bookingService.CreateBookingAsync(eventId, CancellationToken.None));
+
+        _mockEventRepository.Verify(r => r.GetById(eventId), Times.Once());
+        _mockBookingRepository.Verify(r => r.Add(It.IsAny<Booking>()), Times.Never());
+
+        Assert.Equal(errorMessage, exception.Message);
+    }
+
+    [Fact]
+    [Trait("Category", "Exceptions")]
+    public async Task CreateBookingAsync_DeletedEvent_ShouldThrowNotFoundException()
+    {
+        // Arrange
+        Event expectedEvent = _dataEvents.First();
+        Guid eventId = expectedEvent.Id;
+        string errorMessage = $"Не найдено событие по {nameof(eventId)}: {eventId}";
+
+        EventRepository eventRepository = new EventRepository();
+        BookingRepository bookingRepository = new BookingRepository();
+        BookingService bookingService = new BookingService(_mockBookingMapper.Object, eventRepository, bookingRepository);
+
+        eventRepository.Add(expectedEvent);
+        eventRepository.Delete(eventId);
+
+        // Act & Assert
+        var exception = await Assert
+            .ThrowsAsync<NotFoundException>(() => bookingService.CreateBookingAsync(eventId, CancellationToken.None));
+
+        Assert.Equal(errorMessage, exception.Message);
+        Assert.Null(eventRepository.GetById(eventId));
     }
 }
