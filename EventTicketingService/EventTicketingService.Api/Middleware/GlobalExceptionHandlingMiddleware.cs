@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace EventTicketingService.Api.Middleware;
 
 /// <summary>Глобальный обработчик исключений</summary>
-public class GlobalExceptionHandlingMiddleware
+public sealed class GlobalExceptionHandlingMiddleware
 {
     private readonly RequestDelegate _next;
     private readonly IHostEnvironment _hostEnvironment;
@@ -100,6 +100,7 @@ public class GlobalExceptionHandlingMiddleware
         {
             NotFoundException => (StatusCodes.Status404NotFound, "Ресурс не найден!"),
             DomainValidationException => (StatusCodes.Status400BadRequest, "Ошибка валидации данных!"),
+            OperationCanceledException => (StatusCodes.Status499ClientClosedRequest, "Клиент отменил запрос!"),
             _ => (StatusCodes.Status500InternalServerError, "Внутренняя ошибка сервера!")
         };
 }

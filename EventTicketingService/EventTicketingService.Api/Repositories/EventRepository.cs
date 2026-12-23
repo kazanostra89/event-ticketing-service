@@ -1,8 +1,9 @@
 ﻿using EventTicketingService.Api.Models;
+using EventTicketingService.Api.Repositories.Interfaces;
 
 namespace EventTicketingService.Api.Repositories;
 
-internal class EventRepository : IEventRepository
+internal sealed class EventRepository : IEventRepository
 {
     private readonly Lock _lock = new Lock();
     private readonly List<Event> _events = [];
@@ -10,7 +11,7 @@ internal class EventRepository : IEventRepository
     public Event? GetById(Guid id)
     {
         lock (_lock)
-            return _events.FirstOrDefault(item => item.Id == id);
+            return _events.Find(item => item.Id == id);
     }
 
     public IReadOnlyCollection<Event> GetAll()

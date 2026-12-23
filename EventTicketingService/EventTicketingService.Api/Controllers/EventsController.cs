@@ -8,14 +8,21 @@ namespace EventTicketingService.Api.Controllers;
 /// <summary>Контроллер для управления событиями</summary>
 [ApiController]
 [Route("api/[controller]")]
-public class EventsController : ControllerBase
+public sealed class EventsController : ControllerBase
 {
     private readonly IEventService _eventService;
+    private readonly IBookingService _bookingService;
 
-    /// <summary>Инициализирует новый экземпляр контроллера событий</summary>
+    /// <summary>
+    /// Инициализирует новый экземпляр контроллера событий
+    /// </summary>
     /// <param name="eventService">Сервис для работы с событиями</param>
-    public EventsController(IEventService eventService)
-        => _eventService = eventService;
+    /// <param name="bookingService">Сервис для работы с бронированием</param>
+    public EventsController(IEventService eventService, IBookingService bookingService)
+    {
+        _eventService = eventService;
+        _bookingService = bookingService;
+    }
 
     /// <summary>
     /// Получить список всех событий
@@ -99,4 +106,31 @@ public class EventsController : ControllerBase
         _eventService.Delete(id);
         return NoContent();
     }
+
+    /// <summary>
+    /// Создать новую бронь по идентификатору события
+    /// </summary>
+    /// <param name="id">Идентификатор события</param>
+    /// <param name="cancellationToken">Токен отмены операции</param>
+    /// <returns>Бронь</returns>
+    /// <response code="202">Созданная бронь в статусе ожидания</response>
+    /// <response code="400">Некорректные данные</response>
+    /// <response code="404">Событие с указанным идентификатором не найдено</response>
+    /// <response code="499">Запрос отменен</response>
+    [HttpPost("{id:guid}/book")]
+    [ProducesResponseType(typeof(BookingResponse), StatusCodes.Status202Accepted)]
+    [ProducesResponseType(typeof(ValidationProblemDetails), StatusCodes.Status400BadRequest, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status404NotFound, "application/problem+json")]
+    [ProducesResponseType(typeof(ProblemDetails), StatusCodes.Status499ClientClosedRequest, "application/problem+json")]
+    public async Task<ActionResult<BookingResponse>> CreateBooking(Guid id, CancellationToken cancellationToken)
+    {
+        BookingResponse bookingResponse = await _bookingService.CreateBookingAsync(id, cancellationToken);
+
+        return AcceptedAtAction(
+            nameof(BookingsController.GetById),
+            "Bookings",
+            new { id = bookingResponse.Id },
+            bookingResponse);
+    }
+
 }

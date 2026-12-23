@@ -1,7 +1,7 @@
 ﻿namespace EventTicketingService.Api.Exceptions;
 
 /// <summary>Исключение, которое возникает при нарушении правил доменной валидации</summary>
-public class DomainValidationException : Exception
+public sealed class DomainValidationException : Exception
 {
     /// <summary>
     /// Инициализирует новый экземпляр

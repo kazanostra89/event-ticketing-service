@@ -2,7 +2,7 @@
 using EventTicketingService.Api.DTOs.Response;
 using EventTicketingService.Api.Exceptions;
 using EventTicketingService.Api.Models;
-using EventTicketingService.Api.Repositories;
+using EventTicketingService.Api.Repositories.Interfaces;
 using EventTicketingService.Api.Services;
 using EventTicketingService.Api.Services.Interfaces;
 using Moq;
@@ -383,6 +383,8 @@ public class EventServiceTests
         // Act & Assert
         var exception = Assert.Throws<NotFoundException>(() => _eventService.GetById(id));
 
+        _mockRepository.Verify(r => r.GetById(id), Times.Once());
+
         Assert.Equal(errorMessage, exception.Message);
     }
 
@@ -407,6 +409,8 @@ public class EventServiceTests
 
         // Act & Assert
         NotFoundException exception = Assert.Throws<NotFoundException>(() => _eventService.Update(id, eventRequest));
+
+        _mockRepository.Verify(r => r.GetById(id), Times.Once());
 
         Assert.Equal(errorMessage, exception.Message);
     }
@@ -511,6 +515,24 @@ public class EventServiceTests
         _mockRepository.Verify(r => r.Update(It.IsAny<Event>()), Times.Never());
 
         Assert.Equal(paramName, exception.ParamName);
+        Assert.Equal(errorMessage, exception.Message);
+    }
+
+    [Fact]
+    [Trait("Category", "Exceptions")]
+    public void Delete_NonExistingId_ShouldThrowNotFoundException()
+    {
+        // Arrange
+        Guid id = Guid.NewGuid();
+        string errorMessage = $"Не найдено событие по {nameof(id)}: {id}";
+
+        _mockRepository.Setup(r => r.Delete(id)).Returns(false);
+
+        // Act & Assert
+        var exception = Assert.Throws<NotFoundException>(() => _eventService.Delete(id));
+
+        _mockRepository.Verify(r => r.Delete(id), Times.Once());
+
         Assert.Equal(errorMessage, exception.Message);
     }
 }

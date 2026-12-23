@@ -1,7 +1,9 @@
 using System.Reflection;
 using System.Text.Json.Serialization;
+using EventTicketingService.Api.BackgroundServices;
 using EventTicketingService.Api.Middleware;
 using EventTicketingService.Api.Repositories;
+using EventTicketingService.Api.Repositories.Interfaces;
 using EventTicketingService.Api.Services;
 using EventTicketingService.Api.Services.Interfaces;
 
@@ -22,6 +24,11 @@ builder.Services.AddSwaggerGen(options =>
 builder.Services.AddSingleton<IEventRepository, EventRepository>();
 builder.Services.AddScoped<IEventService, EventService>();
 builder.Services.AddTransient<IEventMapper, EventMapper>();
+
+builder.Services.AddSingleton<IBookingRepository, BookingRepository>();
+builder.Services.AddScoped<IBookingService, BookingService>();
+builder.Services.AddTransient<IBookingMapper, BookingMapper>();
+builder.Services.AddHostedService<BookingProcessingService>();
 
 if (builder.Environment.IsDevelopment())
 {
