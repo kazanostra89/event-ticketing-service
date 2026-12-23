@@ -115,4 +115,34 @@ public class BookingServiceTests
 
         Assert.Equal(expectedCountBookings, responses.DistinctBy(item => item.Id).Count());
     }
+
+    [Theory]
+    [InlineData(BookingStatus.Rejected)]
+    [InlineData(BookingStatus.Confirmed)]
+    [Trait("Category", "CRUD")]
+    public async Task GetBookingByIdAsync_AfterStatusChange_ReturnsUpdatedStatusAndProcessedAt(BookingStatus status)
+    {
+        // Arrange
+        Event expectedEvent = _dataEvents.First();
+        Guid guidEvent = expectedEvent.Id;
+
+        Booking expectedBooking = new Booking(guidEvent).ChangeStatus(status);
+        Guid guidBooking = expectedBooking.Id;
+
+        _mockBookingRepository.Setup(r => r.GetById(guidBooking)).Returns(expectedBooking);
+
+        // Act
+        BookingResponse response = await _bookingService.GetBookingByIdAsync(guidBooking, CancellationToken.None);
+
+        // Assert
+        _mockBookingRepository.Verify(r => r.GetById(guidBooking), Times.Once());
+        _mockBookingMapper.Verify(m => m.ToBookingResponse(expectedBooking), Times.Once());
+
+        Assert.NotNull(response.ProcessedAt);
+        Assert.Equal(status, response.Status);
+        Assert.Equal(guidBooking, response.Id);
+        Assert.Equal(guidEvent, response.EventId);
+        Assert.Equal(expectedBooking.CreatedAt, response.CreatedAt);
+        Assert.Equal(expectedBooking.ProcessedAt, response.ProcessedAt);
+    }
 }
