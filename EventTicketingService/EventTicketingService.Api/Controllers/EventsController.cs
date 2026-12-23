@@ -110,7 +110,7 @@ public sealed class EventsController : ControllerBase
     /// <summary>
     /// Создать новую бронь по идентификатору события
     /// </summary>
-    /// <param name="id">Идентификатор</param>
+    /// <param name="id">Идентификатор события</param>
     /// <param name="cancellationToken">Токен отмены операции</param>
     /// <returns>Бронь</returns>
     /// <response code="202">Созданная бронь в статусе ожидания</response>
